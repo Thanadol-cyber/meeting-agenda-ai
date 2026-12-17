@@ -14,9 +14,14 @@ module.exports = async function handler(req, res) {
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const mode = body.mode || 'analyze';
-    const primaryModel = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-    const fallbackModels = [primaryModel, 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash']
-      .filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+    const primaryModel = process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite';
+    const fallbackModels = [
+      primaryModel,
+      'gemini-3.1-flash-lite',
+      'gemini-3.5-flash-lite',
+      'gemini-3.6-flash',
+      'gemini-3.8-flash'
+    ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
 
     let parts = [];
     let wantJson = false;
@@ -91,41 +96,66 @@ module.exports = async function handler(req, res) {
     }
 
     let outText = '';
+    let usedModel = '';
     let lastError = 'ไม่สามารถเชื่อมต่อ Gemini API ได้';
 
     for (const model of fallbackModels) {
+      const started = Date.now();
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+      const thinkingLevel = model.includes('flash-lite') ? 'minimal' : 'low';
       const payload = {
         contents: [{ role: 'user', parts }],
         generationConfig: {
           temperature: 0.2,
-          maxOutputTokens: 1200
+          maxOutputTokens: 1024,
+          thinkingConfig: { thinkingLevel }
         }
       };
       if (wantJson) payload.generationConfig.responseMimeType = 'application/json';
 
-      const gRes = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey
-        },
-        body: JSON.stringify(payload)
-      });
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8500);
 
-      const gText = await gRes.text();
-      if (gRes.ok) {
-        const data = JSON.parse(gText);
-        outText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        if (outText) break;
-      } else {
-        try {
-          const errJson = JSON.parse(gText);
-          lastError = `Gemini API (${model} HTTP ${gRes.status}): ${errJson?.error?.message || gText}`;
-        } catch (_) {
-          lastError = `Gemini API (${model} HTTP ${gRes.status})`;
+      try {
+        const gRes = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+
+        const gText = await gRes.text();
+        const ms = Date.now() - started;
+
+        if (gRes.ok) {
+          const data = JSON.parse(gText);
+          outText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (outText) {
+            usedModel = model;
+            console.log(`OK model=${model} ms=${ms}`);
+            break;
+          }
+        } else {
+          console.log(`FAIL model=${model} status=${gRes.status} ms=${ms}`);
+          try {
+            const errJson = JSON.parse(gText);
+            lastError = `Gemini API (${model} HTTP ${gRes.status}): ${errJson?.error?.message || gText}`;
+          } catch (_) {
+            lastError = `Gemini API (${model} HTTP ${gRes.status})`;
+          }
+          if (gRes.status !== 503 && gRes.status !== 429 && gRes.status !== 400) break;
         }
-        if (gRes.status !== 503 && gRes.status !== 429) break;
+      } catch (err) {
+        const ms = Date.now() - started;
+        console.log(`TIMEOUT/ERR model=${model} ms=${ms} err=${err.name}`);
+        lastError = err.name === 'AbortError'
+          ? `รุ่น ${model} ตอบช้าเกิน 8.5 วินาที`
+          : (err.message || String(err));
+      } finally {
+        clearTimeout(timeoutId);
       }
     }
 
@@ -134,7 +164,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (mode === 'compare') {
-      return res.status(200).json({ ok: true, summary: outText });
+      return res.status(200).json({ ok: true, summary: outText, model: usedModel });
     }
 
     let parsed;
@@ -146,6 +176,7 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({
       ok: true,
+      model: usedModel,
       items: Array.isArray(parsed.items) ? parsed.items : [],
       follow_up_questions: Array.isArray(parsed.follow_up_questions) ? parsed.follow_up_questions : [],
       note_from_ai: parsed.note_from_ai || ''
@@ -154,4 +185,3 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ ok: false, error: err.message || String(err) });
   }
 };
-
