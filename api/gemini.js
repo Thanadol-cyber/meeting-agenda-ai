@@ -11,9 +11,34 @@ module.exports = async function handler(req, res) {
     });
   }
 
+  // คำนวณวันที่ปัจจุบัน (เวลาประเทศไทย) และวันอาทิตย์รอบประชุมถัดไป
+  function getThaiDateContext() {
+    const now = new Date();
+    const bkkNow = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+    const daysTh = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+    const monthsTh = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+    const fmt = (d) => {
+      const y = d.getUTCFullYear();
+      const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(d.getUTCDate()).padStart(2, '0');
+      const thStr = `วัน${daysTh[d.getUTCDay()]}ที่ ${d.getUTCDate()} ${monthsTh[d.getUTCMonth()]} ${y + 543}`;
+      return { iso: `${y}-${m}-${day}`, th: thStr };
+    };
+
+    const today = fmt(bkkNow);
+    const dow = bkkNow.getUTCDay(); // 0=Sun .. 6=Sat
+    const daysToSun = (7 - dow) % 7; // จันทร์(+6) .. เสาร์(+1), อาทิตย์(+0)
+    const nextSunDate = new Date(bkkNow.getTime() + daysToSun * 86400000);
+    const nextSun = fmt(nextSunDate);
+    return { today, nextSun };
+  }
+
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const mode = body.mode || 'analyze';
+    const { today, nextSun } = getThaiDateContext();
+
     const primaryModel = process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite';
     const fallbackModels = [
       primaryModel,
@@ -29,17 +54,21 @@ module.exports = async function handler(req, res) {
     if (mode === 'compare') {
       const openAgenda = Array.isArray(body.openAgenda) ? body.openAgenda : [];
       const openNotes = Array.isArray(body.openNotes) ? body.openNotes : [];
-      const meetingDay = body.meetingDay || 'วันเสาร์';
+      const meetingDay = body.meetingDay || 'วันอาทิตย์';
 
       if (openAgenda.length === 0 && openNotes.length === 0) {
         return res.status(200).json({ ok: true, summary: 'ยังไม่มีหัวข้อค้างหรือบันทึกส่วนตัวที่เปิดอยู่ให้เปรียบเทียบครับ' });
       }
 
       const prompt = [
+        `วันที่ปัจจุบัน: ${today.th} (${today.iso}) | รอบประชุมถัดไป: ${nextSun.th} (${nextSun.iso})`,
         'คุณคือผู้ช่วยที่ปรึกษาธุรกิจร้านอาหาร (เครือ Mendori Ramen & Salmon\'s Day)',
+        'ใช้วันที่ปัจจุบันเป็นเกณฑ์ในการแยกแยะว่าเหตุการณ์ใดผ่านมาแล้วและเหตุการณ์ใดกำลังจะถึง',
         'เปรียบเทียบข้อมูล 2 ฝั่งต่อไปนี้แยกตามสาขา ให้กระชับ อ่านง่าย พร้อมเข้าประชุม' + meetingDay + ':',
         '1. แต่ละสาขามีประเด็นเร่งด่วน 3–5 ข้ออะไรบ้างที่ต้องคุยก่อน',
         '2. มีเรื่องไหนใน "บันทึกส่วนตัว" ที่ ผจก. สาขา "ไม่ได้พูดถึง" (จุดบอดที่ต้องถามจี้)',
+        '',
+        'จัดรูปแบบให้อ่านง่ายด้วยหัวข้อ ### ชื่อสาขา, ตัวหนา **ประเด็นสำคัญ**, และรายการขีด -',
         '',
         '--- ฝั่ง A: Agenda จากสาขา ---',
         JSON.stringify(openAgenda),
@@ -55,7 +84,7 @@ module.exports = async function handler(req, res) {
       const rawText = String(body.rawText || '').trim();
       const imgs = Array.isArray(body.imagesBase64) ? body.imagesBase64 : [];
       const qaHistory = Array.isArray(body.qaHistory) ? body.qaHistory : [];
-      const meetingDay = body.meetingDay || 'วันเสาร์';
+      const meetingDay = body.meetingDay || 'วันอาทิตย์';
 
       if (!rawText && imgs.length === 0) {
         return res.status(400).json({ ok: false, error: 'กรุณาพิมพ์ข้อความหรืออัปโหลดรูปแคปจออย่างน้อย 1 อย่าง' });
@@ -66,8 +95,12 @@ module.exports = async function handler(req, res) {
         : 'ยังไม่มีการถาม-ตอบเพิ่มเติม';
 
       const systemPrompt = [
+        `วันที่ปัจจุบัน: ${today.th} (${today.iso}) | รอบประชุมถัดไป: ${nextSun.th} (${nextSun.iso})`,
         `คุณคือผู้ช่วยจัดการประชุมร้านอาหารสำหรับสาขา "${branch}" (เครือ Mendori Ramen & Salmon's Day)`,
         `อ่านข้อความหรือรูปแคปจอ แล้วสรุปเป็นหัวข้อ Agenda เพื่อใช้ประชุม${meetingDay}`,
+        '',
+        'กฎสำคัญเรื่องเวลา:',
+        `- ใช้วันที่ปัจจุบัน (${today.th}) เป็นเกณฑ์เสมอ หากวันที่ในข้อความอยู่ก่อนวันนี้ให้ถือว่าเป็นเหตุการณ์ที่ผ่านมาแล้ว (อดีต) ห้ามเข้าใจผิดว่าเป็นอนาคต`,
         '',
         'จัดลง 3 หมวดนี้เท่านั้น:',
         '1. "ทำไปแล้ว" — สิ่งที่ดำเนินการเสร็จแล้วหรือผลลัพธ์ที่ได้',
