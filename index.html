@@ -1,1 +1,718 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Weekly Meeting Agenda AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f4f0;
+      --card: #ffffff;
+      --text: #1f2421;
+      --muted: #646c67;
+      --primary: #d95d1e;
+      --primary-dark: #b64810;
+      --primary-soft: #fff1e8;
+      --border: #e5e0d8;
+      --danger: #c62828;
+      --danger-soft: #fdecea;
+      --ok: #1b7f4b;
+      --ok-soft: #e8f5ee;
+      --warn: #b4690e;
+      --warn-soft: #fff6e5;
+      --info: #1d5fa7;
+      --info-soft: #eaf2fb;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; font-family: 'Noto Sans Thai', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; line-height: 1.5; }
+    .container { max-width: 820px; margin: 0 auto; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 16px; margin-bottom: 14px;
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand h1 { margin: 0; font-size: 17px; color: var(--primary-dark); }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 9px 14px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: 0.15s;
+    }
+    .btn:hover { background: #f2eee8; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .card h2 { margin: 0 0 8px; font-size: 16px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 15px; background: #fff; color: var(--text); margin-bottom: 10px;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 180px; }
+    .hidden { display: none !important; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      margin-right: 4px; margin-bottom: 4px;
+    }
+    .b-urgent { background: var(--danger-soft); color: var(--danger); }
+    .b-normal { background: #efede8; color: #555; }
+    .b-done { background: var(--ok-soft); color: var(--ok); }
+    .b-open { background: var(--warn-soft); color: var(--warn); }
+    .b-cut { background: #e8e8e8; color: #777; text-decoration: line-through; }
+    .b-cat-did { background: var(--ok-soft); color: var(--ok); }
+    .b-cat-issue { background: var(--warn-soft); color: var(--warn); }
+    .b-cat-decide { background: var(--info-soft); color: var(--info); }
+    .item-box {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fcfbf9;
+    }
+    .item-box.cut { opacity: 0.55; }
+    .qa-box { background: var(--primary-soft); border: 1px solid #f5cdb5; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .alert {
+      padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px;
+      background: var(--warn-soft); color: #7a4605; border: 1px solid #f0d7a7;
+    }
+    .alert-ok { background: var(--ok-soft); color: var(--ok); border-color: #b7dfc9; }
+    .alert-err { background: var(--danger-soft); color: var(--danger); border-color: #f3c2be; }
+    .thumb-list { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .thumb {
+      position: relative; width: 72px; height: 72px; border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb button {
+      position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border: none;
+      border-radius: 50%; background: rgba(0,0,0,0.65); color: #fff; font-size: 11px; cursor: pointer;
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .summary-pre {
+      white-space: pre-wrap; background: #fbfaf7; border: 1px solid var(--border);
+      padding: 12px; border-radius: 10px; font-size: 13px;
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .reset-zone { border: 1px dashed #e2a29e; background: #fff8f8; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="topbar">
+    <div class="brand">
+      <h1>Weekly Meeting Agenda AI</h1>
+      <span id="meetingSub">Mendori Ramen & Salmon's Day</span>
+    </div>
+    <div>
+      <button id="switchModeBtn" class="btn btn-sm" onclick="toggleMode()">เข้าหน้า Admin</button>
+    </div>
+  </div>
+
+  <div id="globalMsg" class="alert hidden"></div>
+
+  <!-- ==================== MANAGER VIEW ==================== -->
+  <div id="managerView">
+    <div id="mgrLoginCard" class="card">
+      <h2>1. เลือกสาขาและใส่ PIN</h2>
+      <div class="row">
+        <div>
+          <label for="branchSelect">สาขา</label>
+          <select id="branchSelect"><option value="">กำลังโหลดรายชื่อสาขา...</option></select>
+        </div>
+        <div>
+          <label for="mgrPinInput">รหัส PIN 4 หลัก</label>
+          <input id="mgrPinInput" type="password" inputmode="numeric" placeholder="ใส่ PIN สาขา">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="loginManager()">เข้าสู่หน้ากรอก Agenda</button>
+    </div>
+
+    <div id="mgrFormCard" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h2 id="mgrBranchTitle" style="margin:0;">สาขา</h2>
+          <button class="btn btn-sm" onclick="logoutManager()">เปลี่ยนสาขา</button>
+        </div>
+        <div id="carryOverBox" class="hidden" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. เล่าเรื่อง / วางแชต LINE / แนบรูปแคปจอ</h2>
+        <p class="muted" style="margin-top:0;">ไม่ต้องเรียบเรียงเอง พิมพ์หรือวางข้อความแล้วแนบรูปแคปจอ (สูงสุด 5 รูป) กดปุ่มให้ AI จัดลง 3 หมวดให้เลยครับ</p>
+        <textarea id="rawTextInput" placeholder="เช่น: สัปดาห์นี้ซอสโชยุหมดวันศุกร์ตอนเย็น 2 ชม., ซ่อมตู้เย็นหน้าร้านเสร็จแล้ว, อยากขออนุมัติซื้อเครื่องสไลด์แซลมอนเพิ่ม..."></textarea>
+        <label for="imageInput">อัปโหลดรูปแคปจอ (ถ้ามี)</label>
+        <input id="imageInput" type="file" accept="image/*" multiple onchange="handleImages(this.files)">
+        <div id="thumbList" class="thumb-list"></div>
+        <button id="analyzeBtn" class="btn btn-primary" onclick="runAnalyze()">ให้ AI ช่วยเรียบเรียง & เช็กคำถาม</button>
+      </div>
+
+      <div id="qaCard" class="card hidden">
+        <h2>AI ขอถามรายละเอียดเพิ่มเล็กน้อย</h2>
+        <div id="qaList"></div>
+        <button id="reAnalyzeBtn" class="btn btn-primary" onclick="submitAnswersAndReanalyze()">ส่งคำตอบให้ AI อัปเดตสรุป</button>
+      </div>
+
+      <div id="previewCard" class="card hidden">
+        <h2>3. ตรวจสอบหัวข้อก่อนส่งเข้าประชุม</h2>
+        <p id="aiNoteText" class="muted" style="margin-top:0;"></p>
+        <div id="previewList"></div>
+        <div class="actions">
+          <button id="submitBtn" class="btn btn-ok" onclick="confirmSubmit()">ยืนยันส่งเข้าประชุม</button>
+          <button class="btn" onclick="resetManagerDraft()">ล้างร่างเพื่อกรอกใหม่</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN VIEW ==================== -->
+  <div id="adminView" class="hidden">
+    <div id="adminLoginCard" class="card">
+      <h2>เข้าสู่ระบบ Admin (เฉพาะคุณเอ็ม)</h2>
+      <label for="adminPinInput">รหัสผ่าน Admin</label>
+      <input id="adminPinInput" type="password" inputmode="numeric" placeholder="ใส่รหัส Admin">
+      <button class="btn btn-primary" onclick="loginAdmin()">เข้าหน้า Admin</button>
+    </div>
+
+    <div id="adminDashCard" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0;">แดชบอร์ดสรุปประชุม (Admin)</h2>
+            <span id="adminStats" class="muted"></span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="refreshAdmin()">รีเฟรช</button>
+            <button class="btn btn-sm" onclick="logoutAdmin()">ออกจากหน้า Admin</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>บันทึกส่วนตัวของคุณเอ็ม (ผจก. มองไม่เห็น)</h2>
+        <div class="row">
+          <div>
+            <label for="noteBranchSelect">สาขา</label>
+            <select id="noteBranchSelect"></select>
+          </div>
+          <div style="flex:2;">
+            <label for="privateNoteInput">เรื่องที่อยากถาม / จี้ในประชุม</label>
+            <input id="privateNoteInput" type="text" placeholder="เช่น: เช็กว่าสาขาสั่งปลาแซลมอนล็อตใหม่หรือยัง">
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary btn-sm" onclick="savePrivateNote()">+ เพิ่มบันทึกส่วนตัว</button>
+          <button id="compareBtn" class="btn btn-sm" onclick="runCompareAI()">ให้ AI เทียบสองฝั่ง & สรุปจุดที่สาขาไม่พูดถึง</button>
+        </div>
+        <div id="compareOutput" class="summary-pre hidden" style="margin-top:10px;"></div>
+        <div class="divider"></div>
+        <div id="privateNoteList"></div>
+      </div>
+
+      <div class="card">
+        <h2>หัวข้อ Agenda ทั้ง 4 สาขา</h2>
+        <div id="branchTabs" class="tabs"></div>
+        <div class="row" style="margin-bottom:8px;">
+          <div>
+            <select id="statusFilter" onchange="renderAdminAgenda()">
+              <option value="รอดำเนินการ">แสดงเฉพาะ: รอดำเนินการ</option>
+              <option value="ALL">แสดงทั้งหมด (รวมจบแล้ว/ตัดออก)</option>
+              <option value="จบแล้ว">เฉพาะ: จบแล้ว</option>
+              <option value="ตัดออก">เฉพาะ: ตัดออก</option>
+            </select>
+          </div>
+        </div>
+        <div id="adminAgendaList"></div>
+      </div>
+
+      <div class="card reset-zone">
+        <h2 style="color:var(--danger);">ปุ่ม Reset ข้อมูลทดลอง (เห็นเฉพาะ Admin)</h2>
+        <p class="muted" style="margin-top:0;">ล้างข้อมูลในแท็บ <b>Submissions</b> และ <b>Weekly_Agenda</b> เพื่อให้พร้อมเริ่มทดสอบใหม่หรือเริ่มสัปดาห์จริง (ไม่ลบการตั้งค่า PIN ในแท็บ Settings)</p>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:400;margin-bottom:10px;">
+          <input id="resetPrivateChk" type="checkbox" style="width:auto;margin:0;">
+          ลบบันทึกส่วนตัวในแท็บ Private_Notes ด้วย
+        </label>
+        <button class="btn btn-danger btn-sm" onclick="confirmReset()">Reset ข้อมูลทดลองทั้งหมด</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbztKheSEGfp-6UlIp90iEtkTHz5xIJ-VqzMxbgvVIKupCsuz-miInB5Gms18FcB0USw/exec";
+  const INITIAL_MODE = new URLSearchParams(window.location.search).get('mode') === 'admin' ? 'admin' : 'manager';
+
+  let state = {
+    mode: INITIAL_MODE,
+    branches: [],
+    meetingDay: 'วันเสาร์',
+    mgrBranch: '',
+    mgrPin: '',
+    images: [],
+    qaHistory: [],
+    currentQuestions: [],
+    structuredItems: [],
+    adminPin: '',
+    adminData: null,
+    adminBranchFilter: 'ALL',
+    adminTabValues: ['ALL']
+  };
+
+  async function apiCall(action, payload = {}) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action }, payload))
+    });
+    const text = await res.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (_) {
+      throw new Error('เชื่อมต่อหลังบ้านไม่สำเร็จ กรุณาตรวจสอบว่าได้อัปเดตเวอร์ชัน Apps Script ที่มี doPost แล้ว');
+    }
+    if (data && data.ok === false && data.error) {
+      throw new Error(data.error);
+    }
+    return data;
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  }
+
+  function showMsg(text, type) {
+    const el = document.getElementById('globalMsg');
+    el.textContent = text;
+    el.className = 'alert ' + (type === 'ok' ? 'alert-ok' : type === 'err' ? 'alert-err' : '');
+    el.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function clearMsg() {
+    document.getElementById('globalMsg').classList.add('hidden');
+  }
+
+  function toggleMode() {
+    state.mode = state.mode === 'manager' ? 'admin' : 'manager';
+    clearMsg();
+    applyModeUI();
+  }
+
+  function applyModeUI() {
+    const isAdmin = state.mode === 'admin';
+    document.getElementById('managerView').classList.toggle('hidden', isAdmin);
+    document.getElementById('adminView').classList.toggle('hidden', !isAdmin);
+    document.getElementById('switchModeBtn').textContent = isAdmin ? 'กลับหน้า ผจก.' : 'เข้าหน้า Admin';
+  }
+
+  async function loginManager() {
+    clearMsg();
+    const branch = document.getElementById('branchSelect').value;
+    const pin = document.getElementById('mgrPinInput').value.trim();
+    if (!branch || !pin) return showMsg('กรุณาเลือกสาขาและใส่รหัส PIN', 'err');
+
+    try {
+      const res = await apiCall('verifyBranchPin', { branch, pin });
+      state.mgrBranch = branch;
+      state.mgrPin = pin;
+      document.getElementById('mgrLoginCard').classList.add('hidden');
+      document.getElementById('mgrFormCard').classList.remove('hidden');
+      document.getElementById('mgrBranchTitle').textContent = 'สาขา: ' + branch;
+
+      const box = document.getElementById('carryOverBox');
+      if (res.carryOverItems && res.carryOverItems.length > 0) {
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="alert" style="margin:0;"><b>เรื่องค้างจากครั้งก่อนที่ยังไม่ปิด (${res.carryOverItems.length} ข้อ):</b><ul style="margin:6px 0 0;padding-left:18px;">` +
+          res.carryOverItems.map(i => `<li><b>${esc(i.title)}</b>${i.admin_reply ? ` <span class="muted">(โน้ตจาก Admin: ${esc(i.admin_reply)})</span>` : ''}</li>`).join('') +
+          `</ul></div>`;
+      } else {
+        box.classList.add('hidden');
+      }
+    } catch (err) {
+      showMsg(err.message, 'err');
+    }
+  }
+
+  function logoutManager() {
+    state.mgrBranch = '';
+    state.mgrPin = '';
+    resetManagerDraft();
+    document.getElementById('mgrPinInput').value = '';
+    document.getElementById('mgrFormCard').classList.add('hidden');
+    document.getElementById('mgrLoginCard').classList.remove('hidden');
+  }
+
+  function handleImages(fileList) {
+    const files = Array.from(fileList || []).slice(0, 5 - state.images.length);
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1280;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          state.images.push({ mimeType: 'image/jpeg', data: dataUrl.split(',')[1], preview: dataUrl });
+          renderThumbs();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('imageInput').value = '';
+  }
+
+  function renderThumbs() {
+    document.getElementById('thumbList').innerHTML = state.images.map((im, idx) =>
+      `<div class="thumb"><img src="${im.preview}"><button onclick="removeImage(${idx})">×</button></div>`
+    ).join('');
+  }
+
+  function removeImage(idx) {
+    state.images.splice(idx, 1);
+    renderThumbs();
+  }
+
+  async function runAnalyze() {
+    clearMsg();
+    const rawText = document.getElementById('rawTextInput').value.trim();
+    if (!rawText && state.images.length === 0) {
+      return showMsg('กรุณาพิมพ์ข้อความหรืออัปโหลดรูปแคปจอก่อนครับ', 'err');
+    }
+
+    const btn = document.getElementById('analyzeBtn');
+    const reBtn = document.getElementById('reAnalyzeBtn');
+    btn.disabled = true; btn.textContent = 'AI กำลังอ่านและจัดหมวด...';
+    if (reBtn) { reBtn.disabled = true; reBtn.textContent = 'กำลังอัปเดตสรุป...'; }
+
+    try {
+      const res = await apiCall('analyzeWithAI', {
+        branch: state.mgrBranch,
+        pin: state.mgrPin,
+        rawText,
+        imagesBase64: state.images.map(i => ({ mimeType: i.mimeType, data: i.data })),
+        qaHistory: state.qaHistory
+      });
+      state.structuredItems = res.items || [];
+      state.currentQuestions = res.follow_up_questions || [];
+      renderQA();
+      renderPreview(res.note_from_ai || '');
+    } catch (err) {
+      showMsg(err.message, 'err');
+    } finally {
+      btn.disabled = false; btn.textContent = 'ให้ AI ช่วยเรียบเรียง & เช็กคำถาม';
+      if (reBtn) { reBtn.disabled = false; reBtn.textContent = 'ส่งคำตอบให้ AI อัปเดตสรุป'; }
+    }
+  }
+
+  function renderQA() {
+    const card = document.getElementById('qaCard');
+    const list = document.getElementById('qaList');
+    if (!state.currentQuestions.length) return card.classList.add('hidden');
+    card.classList.remove('hidden');
+    list.innerHTML = state.currentQuestions.map((q, i) => `
+      <div class="qa-box">
+        <label>${i + 1}. ${esc(q)}</label>
+        <input type="text" id="qa_ans_${i}" placeholder="พิมพ์คำตอบสั้น ๆ ตรงนี้..." style="margin-bottom:0;">
+      </div>
+    `).join('');
+  }
+
+  function submitAnswersAndReanalyze() {
+    state.currentQuestions.forEach((q, i) => {
+      const ans = (document.getElementById('qa_ans_' + i)?.value || '').trim();
+      if (ans) state.qaHistory.push({ question: q, answer: ans });
+    });
+    runAnalyze();
+  }
+
+  function catBadgeClass(cat) {
+    if (cat === 'ทำไปแล้ว') return 'b-cat-did';
+    if (cat === 'ช่วยตัดสินใจ') return 'b-cat-decide';
+    return 'b-cat-issue';
+  }
+
+  function renderPreview(aiNote) {
+    const card = document.getElementById('previewCard');
+    card.classList.remove('hidden');
+    document.getElementById('aiNoteText').textContent = aiNote || 'ตรวจสอบหัวข้อด้านล่างก่อนกดยืนยันส่งเข้าประชุมครับ';
+    const list = document.getElementById('previewList');
+    if (!state.structuredItems.length) {
+      list.innerHTML = '<p class="muted">AI ยังไม่พบหัวข้อ กรุณาเพิ่มรายละเอียดอีกนิดครับ</p>';
+      return;
+    }
+    list.innerHTML = state.structuredItems.map(it => `
+      <div class="item-box">
+        <div style="margin-bottom:4px;">
+          <span class="badge ${catBadgeClass(it.category)}">${esc(it.category)}</span>
+          <span class="badge ${it.priority === 'ด่วน' ? 'b-urgent' : 'b-normal'}">${esc(it.priority)}</span>
+        </div>
+        <div style="font-weight:700;">${esc(it.title)}</div>
+        <div class="muted" style="font-size:13px;margin-top:3px;">${esc(it.detail)}</div>
+      </div>
+    `).join('');
+  }
+
+  async function confirmSubmit() {
+    clearMsg();
+    const rawText = document.getElementById('rawTextInput').value.trim();
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+    try {
+      const res = await apiCall('submitAgenda', {
+        branch: state.mgrBranch,
+        pin: state.mgrPin,
+        rawText,
+        imageCount: state.images.length,
+        qaHistory: state.qaHistory,
+        structuredItems: state.structuredItems
+      });
+      showMsg(`ส่งข้อมูลสาขา ${state.mgrBranch} เรียบร้อยแล้ว (${res.count} หัวข้อ) ขอบคุณครับ!`, 'ok');
+      resetManagerDraft();
+    } catch (err) {
+      showMsg(err.message, 'err');
+    } finally {
+      btn.disabled = false; btn.textContent = 'ยืนยันส่งเข้าประชุม';
+    }
+  }
+
+  function resetManagerDraft() {
+    document.getElementById('rawTextInput').value = '';
+    state.images = [];
+    state.qaHistory = [];
+    state.currentQuestions = [];
+    state.structuredItems = [];
+    renderThumbs();
+    document.getElementById('qaCard').classList.add('hidden');
+    document.getElementById('previewCard').classList.add('hidden');
+  }
+
+  function loginAdmin() {
+    clearMsg();
+    const pin = document.getElementById('adminPinInput').value.trim();
+    if (!pin) return showMsg('กรุณาใส่รหัสผ่าน Admin', 'err');
+    state.adminPin = pin;
+    refreshAdmin();
+  }
+
+  async function refreshAdmin() {
+    try {
+      const res = await apiCall('verifyAdminAndGetDashboard', { adminPin: state.adminPin });
+      state.adminData = res;
+      document.getElementById('adminLoginCard').classList.add('hidden');
+      document.getElementById('adminDashCard').classList.remove('hidden');
+
+      const openCount = res.agendaItems.filter(a => a.status === 'รอดำเนินการ').length;
+      document.getElementById('adminStats').textContent = `ส่งเข้ามาแล้ว ${res.submissionCount} ครั้ง • รอดำเนินการ ${openCount} หัวข้อ • โมเดล ${res.model}`;
+      document.getElementById('noteBranchSelect').innerHTML = res.branches.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+
+      renderBranchTabs();
+      renderPrivateNotes();
+      renderAdminAgenda();
+    } catch (err) {
+      state.adminPin = '';
+      showMsg(err.message, 'err');
+    }
+  }
+
+  function logoutAdmin() {
+    state.adminPin = '';
+    state.adminData = null;
+    document.getElementById('adminPinInput').value = '';
+    document.getElementById('adminDashCard').classList.add('hidden');
+    document.getElementById('adminLoginCard').classList.remove('hidden');
+  }
+
+  function renderBranchTabs() {
+    const el = document.getElementById('branchTabs');
+    state.adminTabValues = ['ALL', ...(state.adminData.branches || [])];
+    el.innerHTML = state.adminTabValues.map((t, idx) => `
+      <button class="tab-btn ${state.adminBranchFilter === t ? 'active' : ''}" onclick="setBranchFilterByIdx(${idx})">
+        ${t === 'ALL' ? 'ทุกสาขา' : esc(t)}
+      </button>
+    `).join('');
+  }
+
+  function setBranchFilterByIdx(idx) {
+    state.adminBranchFilter = state.adminTabValues[idx] || 'ALL';
+    renderBranchTabs();
+    renderAdminAgenda();
+  }
+
+  function renderPrivateNotes() {
+    const el = document.getElementById('privateNoteList');
+    const notes = state.adminData.privateNotes || [];
+    if (!notes.length) {
+      el.innerHTML = '<p class="muted">ยังไม่มีบันทึกส่วนตัว</p>';
+      return;
+    }
+    el.innerHTML = notes.map(n => `
+      <div class="item-box" style="padding:9px 12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div>
+            <span class="badge b-normal">${esc(n.branch)}</span>
+            <span class="badge ${n.status === 'เปิดอยู่' ? 'b-open' : 'b-done'}">${esc(n.status)}</span>
+            <div style="font-size:13px;margin-top:2px;">${esc(n.note_text)}</div>
+          </div>
+          <button class="btn btn-sm" onclick="toggleNote('${esc(n.note_id)}', '${n.status === 'เปิดอยู่' ? 'ปิดแล้ว' : 'เปิดอยู่'}')">
+            ${n.status === 'เปิดอยู่' ? 'ปิด' : 'เปิดอีก'}
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function savePrivateNote() {
+    clearMsg();
+    const branch = document.getElementById('noteBranchSelect').value;
+    const noteText = document.getElementById('privateNoteInput').value.trim();
+    if (!noteText) return showMsg('กรุณาพิมพ์ข้อความบันทึกส่วนตัว', 'err');
+    try {
+      await apiCall('addPrivateNote', { adminPin: state.adminPin, branch, noteText });
+      document.getElementById('privateNoteInput').value = '';
+      showMsg('เพิ่มบันทึกส่วนตัวเรียบร้อย', 'ok');
+      refreshAdmin();
+    } catch (err) {
+      showMsg(err.message, 'err');
+    }
+  }
+
+  async function toggleNote(noteId, newStatus) {
+    try {
+      await apiCall('togglePrivateNoteStatus', { adminPin: state.adminPin, noteId, newStatus });
+      refreshAdmin();
+    } catch (err) {
+      showMsg(err.message, 'err');
+    }
+  }
+
+  async function runCompareAI() {
+    clearMsg();
+    const btn = document.getElementById('compareBtn');
+    const out = document.getElementById('compareOutput');
+    btn.disabled = true; btn.textContent = 'AI กำลังเทียบข้อมูล...';
+    try {
+      const res = await apiCall('comparePrivateNotesWithAI', { adminPin: state.adminPin });
+      out.textContent = res.summary;
+      out.classList.remove('hidden');
+    } catch (err) {
+      showMsg(err.message, 'err');
+    } finally {
+      btn.disabled = false; btn.textContent = 'ให้ AI เทียบสองฝั่ง & สรุปจุดที่สาขาไม่พูดถึง';
+    }
+  }
+
+  function renderAdminAgenda() {
+    const el = document.getElementById('adminAgendaList');
+    const stFilter = document.getElementById('statusFilter').value;
+    const items = (state.adminData.agendaItems || []).filter(it => {
+      const matchBranch = state.adminBranchFilter === 'ALL' || it.branch === state.adminBranchFilter;
+      const matchStatus = stFilter === 'ALL' || it.status === stFilter;
+      return matchBranch && matchStatus;
+    });
+
+    if (!items.length) {
+      el.innerHTML = '<p class="muted">ไม่มีหัวข้อที่ตรงกับตัวกรองนี้</p>';
+      return;
+    }
+
+    el.innerHTML = items.map(it => {
+      const statusBadge = it.status === 'จบแล้ว' ? 'b-done' : it.status === 'ตัดออก' ? 'b-cut' : 'b-open';
+      const safeId = esc(it.item_id);
+      return `
+        <div class="item-box ${it.status === 'ตัดออก' ? 'cut' : ''}">
+          <div>
+            <span class="badge b-normal">${esc(it.branch)}</span>
+            <span class="badge ${catBadgeClass(it.category)}">${esc(it.category)}</span>
+            <span class="badge ${it.priority === 'ด่วน' ? 'b-urgent' : 'b-normal'}">${esc(it.priority)}</span>
+            <span class="badge ${statusBadge}">${esc(it.status)}</span>
+            <span class="muted">${esc(it.week_label)}</span>
+          </div>
+          <div style="font-weight:700;margin-top:4px;">${esc(it.title)}</div>
+          <div class="muted" style="font-size:13px;margin-top:2px;">${esc(it.detail)}</div>
+          <div style="margin-top:8px;">
+            <input id="reply_${safeId}" type="text" placeholder="พิมพ์คำตอบ / มติที่ประชุม..." value="${esc(it.admin_reply)}" style="margin-bottom:6px;padding:7px 10px;font-size:13px;">
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary btn-sm" onclick="saveItem('${safeId}', {})">บันทึกคำตอบ</button>
+            <button class="btn btn-ok btn-sm" onclick="saveItem('${safeId}', {status:'จบแล้ว'})">จบแล้ว</button>
+            <button class="btn btn-sm" onclick="saveItem('${safeId}', {priority:'${it.priority === 'ด่วน' ? 'ปกติ' : 'ด่วน'}'})">สลับเป็น ${it.priority === 'ด่วน' ? 'ปกติ' : 'ด่วน'}</button>
+            <button class="btn btn-sm" onclick="saveItem('${safeId}', {status:'รอดำเนินการ'})">เปิดค้าง</button>
+            <button class="btn btn-danger btn-sm" onclick="saveItem('${safeId}', {status:'ตัดออก'})">ตัดออก</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function saveItem(itemId, extra) {
+    const reply = (document.getElementById('reply_' + itemId)?.value || '').trim();
+    const updates = Object.assign({ admin_reply: reply }, extra);
+    try {
+      await apiCall('updateAgendaItem', { adminPin: state.adminPin, itemId, updates });
+      showMsg('อัปเดตหัวข้อเรียบร้อยแล้ว', 'ok');
+      refreshAdmin();
+    } catch (err) {
+      showMsg(err.message, 'err');
+    }
+  }
+
+  async function confirmReset() {
+    const includePriv = document.getElementById('resetPrivateChk').checked;
+    const msg = includePriv
+      ? 'ยืนยันล้างข้อมูล Submissions, Weekly_Agenda และ Private_Notes ทั้งหมดใช่ไหมครับ? (ไม่สามารถกู้คืนได้)'
+      : 'ยืนยันล้างข้อมูลทดลองใน Submissions และ Weekly_Agenda ทั้งหมดใช่ไหมครับ? (บันทึกส่วนตัวและการตั้งค่าจะยังอยู่)';
+    if (!confirm(msg)) return;
+    try {
+      await apiCall('resetTestData', { adminPin: state.adminPin, includePrivateNotes: includePriv });
+      showMsg('Reset ข้อมูลทดลองเรียบร้อยแล้ว พร้อมเริ่มรอบใหม่ครับ!', 'ok');
+      document.getElementById('compareOutput').classList.add('hidden');
+      document.getElementById('resetPrivateChk').checked = false;
+      refreshAdmin();
+    } catch (err) {
+      showMsg(err.message, 'err');
+    }
+  }
+
+  (async function initApp() {
+    applyModeUI();
+    const sel = document.getElementById('branchSelect');
+    try {
+      const res = await apiCall('getPublicConfig');
+      state.branches = res.branches || [];
+      state.meetingDay = res.meetingDay || 'วันเสาร์';
+      document.getElementById('meetingSub').textContent = `Mendori Ramen & Salmon's Day • ประชุม${state.meetingDay}`;
+      sel.innerHTML = state.branches.length
+        ? '<option value="">-- เลือกสาขา --</option>' + state.branches.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('')
+        : '<option value="">ไม่พบรายชื่อสาขาในแท็บ Settings</option>';
+    } catch (err) {
+      sel.innerHTML = '<option value="">โหลดสาขาไม่สำเร็จ</option>';
+      showMsg(err.message, 'err');
+    }
+  })();
+</script>
+</body>
+</html>
 
