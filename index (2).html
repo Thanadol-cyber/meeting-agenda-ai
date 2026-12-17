@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Weekly Meeting Agenda AI — Mendori & Salmon's Day</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f1ea;
+      --bg-grad: radial-gradient(circle at top right, #fff4e6 0%, #f6f1ea 55%, #efe7dc 100%);
+      --card: rgba(255, 255, 255, 0.96);
+      --text: #1c1917;
+      --muted: #6b645c;
+      --primary: #e85d1a;
+      --primary-dark: #b8430b;
+      --primary-soft: #fff1e6;
+      --gold: #d4a02c;
+      --gold-soft: #fdf6e3;
+      --header-bg: linear-gradient(135deg, #1b1715 0%, #2d221c 65%, #3d2719 100%);
+      --header-border: rgba(232, 93, 26, 0.45);
+      --border: #e6ddd2;
+      --danger: #c62828;
+      --danger-soft: #fdecea;
+      --ok: #1b7f4b;
+      --ok-soft: #e8f5ee;
+      --warn: #b4690e;
+      --warn-soft: #fff6e5;
+      --info: #1d5fa7;
+      --info-soft: #eaf2fb;
+      --radius: 18px;
+      --shadow: 0 8px 24px rgba(28, 22, 16, 0.06);
+    }
+
+    /* ธีมสีหรูหราเปลี่ยนตามสาขา */
+    body[data-theme="mendori"] {
+      --bg-grad: radial-gradient(circle at top right, #fff7df 0%, #f7f2e8 55%, #eee6d6 100%);
+      --primary: #d98a12;
+      --primary-dark: #a66206;
+      --primary-soft: #fff6e0;
+      --header-bg: linear-gradient(135deg, #191612 0%, #2c2419 60%, #442815 100%);
+      --header-border: rgba(229, 160, 29, 0.55);
+    }
+    body[data-theme="nasan"] {
+      --bg-grad: radial-gradient(circle at top right, #fff1e6 0%, #f8f2ec 55%, #f0e6dc 100%);
+      --primary: #ee6218;
+      --primary-dark: #bd4608;
+      --primary-soft: #fff0e5;
+      --header-bg: linear-gradient(135deg, #1a1716 0%, #2e1d15 60%, #4a2310 100%);
+      --header-border: rgba(238, 98, 24, 0.55);
+    }
+    body[data-theme="bansushi"] {
+      --bg-grad: radial-gradient(circle at top right, #fdf0e4 0%, #f5efe8 55%, #ebe2d7 100%);
+      --primary: #d65419;
+      --primary-dark: #9c380c;
+      --primary-soft: #ffefe6;
+      --header-bg: linear-gradient(135deg, #1c1512 0%, #332018 60%, #4d2918 100%);
+      --header-border: rgba(212, 160, 44, 0.55);
+    }
+    body[data-theme="bangsaen"] {
+      --bg-grad: radial-gradient(circle at top right, #fff3e0 0%, #f6f1eb 55%, #ede5db 100%);
+      --primary: #f0651a;
+      --primary-dark: #be4708;
+      --primary-soft: #fff2e8;
+      --header-bg: linear-gradient(135deg, #141418 0%, #271e19 55%, #462411 100%);
+      --header-border: rgba(240, 165, 36, 0.65);
+    }
+
+    * { box-sizing: border-box; font-family: 'Noto Sans Thai', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg-grad);
+      min-height: 100vh;
+      color: var(--text);
+      padding: 14px 14px 40px;
+      line-height: 1.55;
+      transition: background 0.35s ease;
+    }
+    .container { max-width: 840px; margin: 0 auto; }
+
+    /* ==================== ANIMATIONS (ดุ๊กดิ๊ก) ==================== */
+    @keyframes logoDookDik {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      20% { transform: translateY(-4px) rotate(-4deg) scale(1.03); }
+      45% { transform: translateY(0) rotate(3.5deg) scale(1); }
+      65% { transform: translateY(-2.5px) rotate(-2deg) scale(1.02); }
+      82% { transform: translateY(0) rotate(1deg) scale(1); }
+    }
+    @keyframes plusPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); box-shadow: 0 2px 8px rgba(240, 101, 26, 0.45); }
+      50% { transform: scale(1.16) rotate(8deg); box-shadow: 0 4px 14px rgba(240, 165, 36, 0.75); }
+    }
+    @keyframes roofFloat {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-2.5px); }
+    }
+
+    /* ==================== LOGO MEDALLION ==================== */
+    .logo-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      animation: logoDookDik 3.2s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    .logo-wrap.sm { width: 52px; height: 52px; }
+    .logo-wrap.md { width: 64px; height: 64px; }
+    .logo-wrap.lg { width: 72px; height: 72px; }
+    .logo-wrap:hover { animation-duration: 1.4s; }
+
+    .logo-circle {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #fff;
+      border: 2.5px solid var(--gold);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .logo-circle.mendori-ring { border-color: #eab308; }
+    .logo-circle.salmon-ring { border-color: #f0651a; }
+
+    /* หลังคาบ้านญี่ปุ่น สำหรับ Salmon's Day บ้านซูชิ */
+    .jp-roof-svg {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 118%;
+      height: auto;
+      z-index: 3;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));
+      animation: roofFloat 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .logo-wrap.sm .jp-roof-svg { top: -12px; width: 120%; }
+
+    /* ป้ายตัวบวก (+) สำหรับ Salmon's Day Plus บางแสน */
+    .plus-badge {
+      position: absolute;
+      top: -4px;
+      right: -5px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffb703 0%, #f0651a 100%);
+      color: #fff;
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      line-height: 1;
+      z-index: 4;
+      animation: plusPulse 2.2s ease-in-out infinite;
+    }
+    .logo-wrap.sm .plus-badge { width: 20px; height: 20px; font-size: 13px; top: -3px; right: -4px; }
+
+    /* ==================== LUXURY TOPBAR ==================== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--header-bg);
+      border: 1px solid var(--header-border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(24, 18, 14, 0.22);
+    }
+    .brand-row { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .brand { display: flex; flex-direction: column; min-width: 0; }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      background: linear-gradient(90deg, #ffffff 0%, #ffd599 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand span { font-size: 12px; color: #d6ccc2; margin-top: 2px; }
+
+    .btn-header {
+      border: 1px solid rgba(255, 213, 153, 0.35);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff6eb;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+    .btn-header:hover { background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 213, 153, 0.7); }
+
+    /* ==================== BRANCH PICKER CARDS ==================== */
+    .branch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 480px) {
+      .branch-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    }
+    .branch-tile {
+      border: 1.5px solid var(--border);
+      background: #fffdfb;
+      border-radius: 16px;
+      padding: 20px 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .branch-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 6px 18px rgba(232, 93, 26, 0.12);
+    }
+    .branch-tile.selected {
+      border-color: var(--primary);
+      background: linear-gradient(180deg, #ffffff 0%, var(--primary-soft) 100%);
+      box-shadow: 0 0 0 3px rgba(232, 93, 26, 0.16), 0 8px 20px rgba(232, 93, 26, 0.14);
+    }
+    .branch-tile .b-name { font-size: 13.5px; font-weight: 700; color: var(--text); line-height: 1.3; }
+    .branch-tile .b-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: rgba(232, 93, 26, 0.1);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* ==================== STANDARD UI ==================== */
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 10px 15px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+    .btn:hover { background: #f4eee6; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(217, 93, 30, 0.26);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-ok {
+      background: linear-gradient(135deg, #1f9256 0%, #156d3f 100%);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(27, 127, 75, 0.24);
+    }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 16px; font-weight: 700; color: var(--text); }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #3d3731; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+      margin-bottom: 10px;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    textarea { min-height: 108px; resize: vertical; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 170px; }
+    .hidden { display: none !important; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-right: 4px;
+      margin-bottom: 4px;
+    }
+    .b-urgent { background: var(--danger-soft); color: var(--danger); }
+    .b-normal { background: #efeae2; color: #524b44; }
+    .b-done { background: var(--ok-soft); color: var(--ok); }
+    .b-open { background: var(--warn-soft); color: var(--warn); }
+    .b-cut { background: #e8e6e3; color: #78716c; text-decoration: line-through; }
+    .b-cat-did { background: var(--ok-soft); color: var(--ok); }
+    .b-cat-issue { background: var(--warn-soft); color: var(--warn); }
+    .b-cat-decide { background: var(--info-soft); color: var(--info); }
+
+    .item-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+      background: #fffdfb;
+      transition: 0.2s;
+    }
+    .item-box.cut { opacity: 0.55; }
+    .qa-box {
+      background: var(--primary-soft);
+      border: 1px solid rgba(232, 93, 26, 0.28);
+      border-radius: 13px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .alert {
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      background: var(--warn-soft);
+      color: #7a4605;
+      border: 1px solid #f0d7a7;
+    }
+    .alert-info { background: var(--info-soft); color: #164882; border-color: #c2daf2; }
+    .alert-ok { background: var(--ok-soft); color: var(--ok); border-color: #b7dfc9; }
+    .alert-err { background: var(--danger-soft); color: var(--danger); border-color: #f3c2be; }
+
+    .thumb-list { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .thumb {
+      position: relative; width: 72px; height: 72px; border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb button {
+      position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border: none;
+      border-radius: 50%; background: rgba(0,0,0,0.68); color: #fff; font-size: 11px; cursor: pointer;
+    }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* Markdown summary container (แก้ข้อ 1) */
+    .md-summary {
+      background: #fffcf8;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+    .md-summary h3, .md-summary h4 {
+      margin: 12px 0 6px;
+      color: var(--primary-dark);
+      font-size: 15px;
+    }
+    .md-summary h3:first-child, .md-summary h4:first-child { margin-top: 0; }
+    .md-summary ul { margin: 4px 0 10px; padding-left: 20px; }
+    .md-summary li { margin-bottom: 4px; }
+    .md-summary p { margin: 4px 0 8px; }
+
+    .muted { color: var(--muted); font-size: 12px; }
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .reset-zone { border: 1.5px dashed #e2a29e; background: #fff8f8; }
+
+    .edit-preview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+    .edit-preview-grid select { margin-bottom: 0; padding: 6px 8px; font-size: 12.5px; }
+    .compact-input { margin-bottom: 6px; padding: 8px 10px; font-size: 13.5px; }
+    .compact-ta { min-height: 58px; margin-bottom: 0; padding: 8px 10px; font-size: 13px; }
+  </style>
+</head>
+<body data-theme="default">
+<div class="container">
+  <div class="topbar">
+    <div class="brand-row">
+      <div id="headerLogoSlot"></div>
+      <div class="brand">
+        <h1 id="headerTitle">Weekly Meeting Agenda AI</h1>
+        <span id="meetingSub">Mendori Ramen & Salmon's Day</span>
+      </div>
+    </div>
+    <div>
+      <button id="switchModeBtn" class="btn-header" onclick="toggleMode()">เข้าหน้า Admin</button>
+    </div>
+  </div>
+
+  <div id="globalMsg" class="alert hidden"></div>
+
+  <!-- ==================== MANAGER VIEW ==================== -->
+  <div id="managerView">
+    <div id="mgrLoginCard" class="card">
+      <h2>1. แตะเลือกสาขาและใส่ PIN</h2>
+      <div id="branchTileGrid" class="branch-grid"></div>
+      <select id="branchSelect" class="hidden" onchange="onSelectBranchDropdown(this.value)">
+        <option value="">กำลังโหลดรายชื่อสาขา...</option>
+      </select>
+      <div class="row" style="align-items:flex-end;">
+        <div>
+          <label for="mgrPinInput">รหัส PIN 4 หลัก <span id="selectedBranchHint" class="muted"></span></label>
+          <input id="mgrPinInput" type="password" inputmode="numeric" placeholder="ใส่ PIN สาขา" onkeydown="if(event.key==='Enter')loginManager()">
+        </div>
+        <div style="flex:0 0 auto;min-width:160px;">
+          <button id="mgrLoginBtn" class="btn btn-primary" style="width:100%;margin-bottom:10px;" onclick="loginManager()">เข้าสู่หน้ากรอก Agenda</button>
+        </div>
+      </div>
+      <div class="muted">ระบบจะจำสาขาไว้ในเครื่องนี้ให้โดยอัตโนมัติ ไม่ต้องกรอก PIN ซ้ำเมื่อรีเฟรช</div>
+    </div>
+
+    <div id="mgrFormCard" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div id="mgrActiveLogo"></div>
+            <div>
+              <h2 id="mgrBranchTitle" style="margin:0;">สาขา</h2>
+              <span id="mgrWeekBadge" class="muted"></span>
+            </div>
+          </div>
+          <button class="btn btn-sm" onclick="logoutManager()">เปลี่ยนสาขา</button>
+        </div>
+        <div id="carryOverBox" class="hidden" style="margin-top:12px;"></div>
+        <div id="thisWeekBox" class="hidden" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. เล่าเรื่อง / วางแชต LINE / แนบรูปแคปจอ</h2>
+        <p class="muted" style="margin-top:0;">ไม่ต้องเรียบเรียงเอง พิมพ์หรือวางข้อความแล้วแนบรูปแคปจอ (สูงสุด 5 รูป) กดปุ่มให้ AI จัดลง 3 หมวดให้เลยครับ</p>
+        <textarea id="rawTextInput" placeholder="เช่น: สัปดาห์นี้ซอสโชยุหมดวันศุกร์ตอนเย็น 2 ชม., ซ่อมตู้เย็นหน้าร้านเสร็จแล้ว, อยากขออนุมัติซื้อเครื่องสไลด์แซลมอนเพิ่ม..."></textarea>
+        <label for="imageInput">อัปโหลดรูปแคปจอ (ถ้ามี)</label>
+        <input id="imageInput" type="file" accept="image/*" multiple onchange="handleImages(this.files)">
+        <div id="thumbList" class="thumb-list"></div>
+        <button id="analyzeBtn" class="btn btn-primary" onclick="runAnalyze()">ให้ AI ช่วยเรียบเรียง & เช็กคำถาม</button>
+      </div>
+
+      <div id="qaCard" class="card hidden">
+        <h2>AI ขอถามรายละเอียดเพิ่มเล็กน้อย</h2>
+        <div id="qaList"></div>
+        <button id="reAnalyzeBtn" class="btn btn-primary" onclick="submitAnswersAndReanalyze()">ส่งคำตอบให้ AI อัปเดตสรุป</button>
+      </div>
+
+      <div id="previewCard" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <h2 style="margin:0;">3. ตรวจสอบและแก้ไขหัวข้อก่อนส่ง</h2>
+          <button class="btn btn-sm" onclick="addManualPreviewItem()">+ เพิ่มหัวข้อเอง</button>
+        </div>
+        <p id="aiNoteText" class="muted" style="margin-top:0;"></p>
+        <div id="previewList"></div>
+        <div class="actions">
+          <button id="submitBtn" class="btn btn-ok" onclick="confirmSubmit()">ยืนยันส่งเข้าประชุม</button>
+          <button class="btn" onclick="resetManagerDraft()">ล้างร่างเพื่อกรอกใหม่</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN VIEW ==================== -->
+  <div id="adminView" class="hidden">
+    <div id="adminLoginCard" class="card">
+      <h2>เข้าสู่ระบบ Admin (เฉพาะคุณเอ็ม)</h2>
+      <label for="adminPinInput">รหัสผ่าน Admin</label>
+      <input id="adminPinInput" type="password" inputmode="numeric" placeholder="ใส่รหัส Admin" onkeydown="if(event.key==='Enter')loginAdmin()">
+      <button class="btn btn-primary" onclick="loginAdmin()">เข้าหน้า Admin</button>
+    </div>
+
+    <div id="adminDashCard" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0;">แดชบอร์ดสรุปประชุม (Admin)</h2>
+            <span id="adminStats" class="muted"></span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="refreshAdmin()">รีเฟรช</button>
+            <button class="btn btn-sm" onclick="logoutAdmin()">ออกจากหน้า Admin</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>บันทึกส่วนตัวของคุณเอ็ม (ผจก. มองไม่เห็น)</h2>
+        <div class="row">
+          <div>
+            <label for="noteBranchSelect">สาขา</label>
+            <select id="noteBranchSelect"></select>
+          </div>
+          <div style="flex:2;">
+            <label for="privateNoteInput">เรื่องที่อยากถาม / จี้ในประชุม</label>
+            <input id="privateNoteInput" type="text" placeholder="เช่น: เช็กว่าสาขาสั่งปลาแซลมอนล็อตใหม่หรือยัง">
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary btn-sm" onclick="savePrivateNote()">+ เพิ่มบันทึกส่วนตัว</button>
+          <button id="compareBtn" class="btn btn-sm" onclick="runCompareAI()">ให้ AI เทียบสองฝั่ง & สรุปจุดที่สาขาไม่พูดถึง</button>
+        </div>
+        <div id="compareOutput" class="md-summary hidden" style="margin-top:12px;"></div>
+        <div class="divider"></div>
+        <div id="privateNoteList"></div>
+      </div>
+
+      <div class="card">
+        <h2>หัวข้อ Agenda ทั้ง 4 สาขา</h2>
+        <div id="branchTabs" class="tabs"></div>
+        <div class="row" style="margin-bottom:8px;">
+          <div>
+            <select id="statusFilter" onchange="renderAdminAgenda()">
+              <option value="รอดำเนินการ">แสดงเฉพาะ: รอดำเนินการ</option>
+              <option value="ALL">แสดงทั้งหมด (รวมจบแล้ว/ตัดออก)</option>
+              <option value="จบแล้ว">เฉพาะ: จบแล้ว</option>
+              <option value="ตัดออก">เฉพาะ: ตัดออก</option>
+            </select>
+          </div>
+        </div>
+        <div id="adminAgendaList"></div>
+      </div>
+
+      <div class="card reset-zone">
+        <h2 style="color:var(--danger);">ปุ่ม Reset ข้อมูลทดลอง (เห็นเฉพาะ Admin)</h2>
+        <p class="muted" style="margin-top:0;">ล้างข้อมูลในแท็บ <b>Submissions</b> และ <b>Weekly_Agenda</b> เพื่อให้พร้อมเริ่มทดสอบใหม่หรือเริ่มสัปดาห์จริง (ไม่ลบการตั้งค่า PIN ในแท็บ Settings)</p>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:400;margin-bottom:10px;">
+          <input id="resetPrivateChk" type="checkbox" style="width:auto;margin:0;">
+          ลบบันทึกส่วนตัวในแท็บ Private_Notes ด้วย
+        </label>
+        <button class="btn btn-danger btn-sm" onclick="confirmReset()">Reset ข้อมูลทดลองทั้งหมด</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbztKheSEGfp-6UlIp90iEtkTHz5xIJ-VqzMxbgvVIKupCsuz-miInB5Gms18FcB0USw/exec";
+  const INITIAL_MODE = new URLSearchParams(window.location.search).get('mode') === 'admin' ? 'admin' : 'manager';
+  const STORAGE_KEY = 'agenda_mgr_session_v1';
+
+  const LOGO_MENDORI = "data:image/webp;base64,UklGRhIhAABXRUJQVlA4IAYhAADwcgCdASq0ALQAPmEoj0UkIqEVq+84QAYEtDV7vB05+IHdZMB8Sg7vjQyAuz9399Fx+gX4/8w/Zt4/7E/WX2j9j+yruj6u83voTyXepb9If+L3Cv1m6ZH7q/jN8Cv6h/nP3A9670f/5P1Dv79/x+tD9BXy6P3W+Gb+1f9j9z/al///Z8cKD/Zf8j22/4b8oPRHx0+hfaT+pcwCKD8o+8H5/+8/uV/dP3U+9f8//mv7T+1H4Z+zPxk/wPUI/F/5d/ivy84TOb71CPZL6P/l/7/+4n+T/dL69/l/+N+VXux9lvYA/Wj/T/mlzU/n/sC/zr++/8L+2/mV8kP/H/n/zH9x/03/3P9P8B383/r//H/vv73/5r50/Yj+6n//91T9pv/+lI8Glz1vKJu/z0NJ6lZmquQPtZXvnN7K/rZ7KSXSw1PT1vM43GFGwAFpAdQ+Yh3kp1pA++U796dIzxnuIgIXgtagLhEqj05AylI6T2O9LSOLReT4n+fmj7J8qChuTfVjTWzp20p+eDMT3V3scs+nPZJXpD3KAUxdOsxvRIZygbLEgpj9LEeEU8Qa16pm7wmcAYfh4x8/k2W6b+5y4vdyoh0ojCcPemIU36OIaJdSFwHRoMdmbhz1mwxiBG11/SoFAnRoMy62xGDJr1rNF/n7PvWAnR+DPF5OWT99kdH+Hy8bK4qIu8a+KXvJQxLwQbgdKF3SV14HWSUHF5xVsklzVg+VgmYr65rZUKi15H5gCrjVJqhRIv9s+BH6c0pfVs+DqzAdiJSkROzxY7kB05b+mNucLCs8ElyyxYqIqyfLzIFHAMII0MOvLuqMEJasG+knNBBiJ9WDIWZEP2KBOIUR9znSsr8/eIJPZxzja1ZytsQCLmY9lO1q6WjkuUMJlP77oOonR/W+8B0LrKDJR18yzQMs0m373JEQ08nGNDB27YxVQt/hoKO6x9hrq3PRD6XUxPrGs/fnj4eWVd20HZ8et8kSa0vjOwhVqJJapLSggsTFlnmQhDVgRSaAxowX2aUEZ3qXrljta5iElIkssPoN8jTLR81TLFxN3QWtObKFxSm46hecLIIae/2tH5/dWj9Bhhkex21tnVoOUGXDf5PDji0qjnl2V804DdaklntGeQzW9HKU0EgscpMR259smiGVGYPNqFf0xsaDW/5EvB3I5REb3xrEqnoOsaow5PDUh3tYL55IxTQruzrFHfr62FK/j6vue9Zrou8LsNBxdAAAAP74Fns3oK2V+cANhjFHJuw+1RcD7fk57KCr3gmHESnYiEPz8j+0b66GLJTcuj3weR9ez+qZzNe4jZtp7miq/FfncJk3eCfzUj7KSLzaDz4OEtwJ2oSM0/NcmZTS2wLZEiDMOJfghP5fnyk2+YUu/3lQFQBW6vmHAV7FdMyQCw7+d7faLSPUuCOlyQacUBiVbh58B/AAJH+g9SWIBfDElicSALC8zPHXJy9LLX7Zm6NI0DwyUj/DAM9HiJGTg688ICkcGebW7ypz+yKo0QiZD4InT+yDJVpeiqiu7FmUVA2x46hIKM7dpfWqY0Nh6uKtxYPutJjU+9jtyOPzKr4bWIepesZJ7CRNSP33gSzHK59t8Vw6XNB17dt1BtmeHNLW71f3tUogKB3e89in3OAWuyLYpkf/8Ys8eIui8BlcbRQ7eQj31294gDgKUs+8S7HFdoLYXdIXb2eIrwFddyvbbiBtq++lkPV62jWbbdtSFgBMhcBN4wf4olA+ADGJhUfj763BLiH7nmAymAt1vtZOhVwmk71BIuwQlBSJTmZvtGaaxRhq64t90+XfeTxvFO5EY2viJsA6x9CaZhgaDu8qDsoTtoIC916jQU7WgVW7chZk65ValYcP2ldDytzAg4Dnaf+d+LEB0HsnAGgBtnXg2BHmt6MFpS2SQg20dk1Tf/ZpKzg8KCQC60QX1Jsh4Y2438TNKwpfC/G8D/zWqi9+etD6uDn8t6lGYOfe89U5SY+sO0HDNkA9dAoP4NQ1Ujo29jyaf0i/Sgr2b272R/1vcGVUkO3gfApAC1SC4OYN6m4Dyh11Pm6Q3F7ActsRNO2Y90iiBq/+N3Le9Wse5tg95GdLOHFV+FS/B+AHR38Rge9O+oliLV2yKXk0pa8VNQamVcVxatue4WBxi5Oue8Yoh3/OJCPgyARYueOM9QomInBB6aQfSWQZZmhKoIsZU/XYbGxbrfSNzDsUz/+d5AFgpCBMNzkCaI3zZRqUjmtNpYqymawV5EYtEkbjzqEoT6CWWQtr8mV0XEwlxmCqZxEaxQ1NhtL0vHVMEBkxD61mmiMrO8eRbFmiDqDnyJTSmx/bdM0a8o4i6w9R1TlImi1zTn2ooSIfkmWjQC9zQauVZ6x3oKYdXbtOCG3/fhhfCcvzb8GnAS8duE5QdIxQWefO17fLa541vN1LX/8C6hyrGQnnConsnjADuYFIMb3nuYvjNuJ+QU0fO2vTlJY1AIHdGUZ6YqaACVfkmgPcRr6Q2GTCYFl+6MSNss2BAjekymApndI3LH2UU7egkdpqw/xZHZqUnbtDgqaMDHm4NRnSBexOoKNmCS7aUyjbvP9ZJucJPqfb5etPbeIFIywijQIJRkgCOUc9i8omDMdJU3WIHn4+aEPNT8kUMlBOt/v4WjhyJBGOHAheuQpQIIvuSSlmZvoIQDzC/yDO+Uy4Veuc4gGBSb1NVvrwsOT0ehNpzSmi3sR5Dw1eFiq9vh9GzcKEefNJi9E0w3m9WqRSS0sAdNauOQveHnUV2zy956a0KtyRDFF3ualrfMQ0o3H7eGdbOIhr9oGId2cGKQkqMcej0G//brfOzC58Kw/WnGmfBAe7Qi8b3GY378JtsdaCEcTCZ+0++iGG3y/Z5ZBXdGepxw/igMMThmpCyAp5aEPKq6fwn2+DM8Ld+hIFif6owO6VhFUQeUhkVnPOT3vfj+voJoWGRvou3YgsStTzWOpvOlfv2d2z6Ac4Cj0YzbqIenstibj3oi/s2yg9lRqn0pNEcu7HcZh9o3VaWqOi1iiBMGVsEU1SBaWFSzO7p048F+wp2gtPDIWTFBb5Vg5BUE6NSSxqBOkF7+ridU9Fa878XXPTQamRFug0+i0Xgm19FJCAaOo/YOM3wJPNOGSBRruy5t+S96uPhdczmZ0+S5YM/NqVHxVSofPiHwa7txe3Efy0orIVPa6k/6ih4xqQyvwJt+Jyc3kXNfHHmJ7HdsTw7LzrGRqwhclV1w2oYczf+N3zYNVeAEyQd58QZ31Qx+ulEX7YK6IzTq8wiOcpbkLK1AqSxvYGFRPMcwXMRxMwyP2L5i9tsjrcIWu3KoGufiOu2vmfP6EErLcKhCZS3HguGBQhMwdXOOvc26oiSja4NEbjL3RQ2MOSbZ+aY1ZzacDgl7nH9mvwsVgdBMoCYuu6JhMv1qfVAzWHxy/oYrpaAR5F7U1O7dUHAkIGxgoGSSM8BUlmolDJ8++yiLP8XVUVMrOhxDQIXzt+xoa18PgKF7lgi/drWA/4Jg651/G4GlLzeEX/URxw9sNcwjTt5e2DTkN0b5GxvKzG6N68lRQf5UcJeoJi/zKIWg+EzwMnbJ3Wr6CYZEsrfNbABKpNe45RQT5F+p9XwVAZMDsX1F3F6BFQOarkuyufSq8xCEDDu0+HSLAnA5WECvuxmFkI9D/1N2Kc891VQ49WZsFWTykAMp3uWvp3CqSX0g4NxMPNdHan4hT/fSNrSVkEp42vMhHjhiDGkHQFV9gn4S0GHPdwaNBrIbX/Y2yKRJGJ+ER71ePrxgvJNKKRzWrCGM2SKH4w0JL/45pHF5HNBy8XEL8OOLHCwcr5QTrlsYAuWTmGYO38gAP5bGqGkZmMO1vGEL64tXV5ksjWeLyDBWzbUY/6UBgSF4RngVLf9QXJHOcx96AFgmROVqgOye4T74SOGSXF+sKFf9vFazTTalLKsM2+0sHVRihkusDdghxKvN6VnrwBRw0fTeeSYn6dBxa2LeK2tEMRLFsyxQt7P3ZKX/+TRuM0XobneOzSIIQIMFIUuXhuQue8ssmsBUW3rLZcXsBTDZhSJzoH3rCWbSvJvEWUoK6ravJqZdeUNgdpSl20getuTuLZtn7Q0NuL5nFkuhjpfmjr80U5MTv9Z9naxdSINXDVxw+HuYaVc7B+ixJAuRb217z+U250mBS5uPkutAOi0HhCOXSybjdhwwvqcuL51VJW+t2pkmeGyW+Pzp+2NeaAnPDXVMBMyfgEVU2NZpSUgb/CB/q61WyNGfVig0oHpzrp+3auUTUcO+ln1FBM0gpDPFL8yuk8eIJWdhFWtCTcMbD6ph/1VHWkgEcgDOCsBlbb/ziSyZOJthnpSKSHn/H7olA6+oslBnZKCvwsfzfgrVFQy2A/UMHkQrTzAfvcr8zneqFr9kiMvqtFH5RjFwelAYy0jJB4sd6wlbxLGgVyn9RDex3uXj91p+8HnhTs01MTz+5IW8kCoWygOuKsBEBVBfc1HqEO9vu1q9QzJqX+6DuOMW6nQPwISMsEhuWt8usyRRdiNrduAl8xrU/cqDMTRDxIICoyU5XP8RMZj6auQdluvdd9UBVQ/0nNvQGCER2Fgmddb4h6XcMTm7kPBFN5REdukhGocDd8JChGOa8el46xPAs4DjN1cmLMnRgiBorncaRCo0yaYnVDnX7pXP694H5yYFcq+vvINb3w+UdEvM9XWvmBQSbT9Jn1RsyzFJmDGQYFw19z6wOSpVCbzomiFq6EMRzV+EpecAvp1inseBHi2Sf3C7pXL3s2pqu+/N0z6ayjj9kV0EWNmyyNZauepZE0EXvdaJ5bpLJKcTt4SfXUdA2Cn/E/nifegIpztg/Fmm3QX+SORwTm3xQnkUxJ0XqTtOOGOqyP+2xONIUFi04JI250iXmcUvB5PZDtEEdc6AVtXxIwv7xyM5azSPO7LdKxlTYUoIZBasvhe/KrLTfJCaecP1mfuYZvhKH+lOkfsCkO8rdfq2GICO4LzaUuZ1Y+cMII52j/3G3KDnbciTvpo51UilqehE+nMlQtsaTUXc5LHtvW4h3eFrO6EvElAGttAezcLxU2Xvn1rjGaWUP4jhXQt3sV9Bgu9JrI4260PhKcYKQM38m/IM35n5ZxfLwOQYMFtU3Jf3nGbAKb7aN1q61VRAeAX4O6BtR8scD1Uz+MezSoF5cqFmLjf+th+RKHM+9CojDkSo/wybG/USVwU2yuf5WzMe4ME6ZEuO0IkeSNP/UJ7QvZkMHG/zD8BhzMUTWioSv9oO7KyYIKF+Y7qtuJOvVF9NNw5bT9BucNBny0JCl87fBLFdBlr4g2eBRrDkfTdRpi+Bpam/YRAComhVwgOQ1hWk5v+d5oxdB/72KaBj7nVH5VVtVCCcgZ8lflIwh75tD4LUBb6gTpLWOdTf7x5QK7Pm2js2DUD0ou3vhePRcGTnpS9frfxNcv/c698VRlodsbJ9FnIV2kVLUm4Cc7xizoFwIx+Vk0mmWURFoGiv+vxNAKM/13E8H1zDkbWtVDsKwHn3CtF0g9Jg/xCGijdvLZEXA8AVpSZkDe+2JhR7C1uGAyVXUG0EhqXrR16UJcyPYEOsp+/hpGz7y/mdeu/hLIU52uhyIzs7tcAYOHRcJs3BfBxjfNb8g68uPCetKB0wWIJFBNmEVQonFEGGUuKLz+FbKy53cYvKfLnQRs0E1HMZkK7ibc5grU6NnMzVvfqJoQSN7szqtZIhjwO/1KbYe5dGFrXRz1yTzmuZlipjJped9nri8s2cWkSiOXhnigfIW22/a+NAExgbkou6htgd51MiJg9fkA9nThPRQmlUWXOtWJfuOcf2PESyxpKya3HJZhEzhNlf7e3LVrYefgLBUOY7eHUvmGDlB0kcsk1hi7wPPoggL5mO6CBMqPSLdWR2BdXlHLszEWdE9ckDtvFxDYz+ush50b+UllUSB+HNGDiTNud0v8Frio9w2REVdM1/vHDisHD5zisGaeOYR8PLsYxvobXKMkIVM+9Fn8hjcGn0lcnhtWx/x+j8wejynZDUqOvT2ZGkumD8qLgBEEVIyiT6qrHOm1AcK8ttr0Dq61vy9YWLYtc1QeitqDp/yL01FMNoRjZDMFf3oxXB2rUEvgzIE/KEM0Tfzy5CXZRE/SxqwQIyLM+cG4Q+AcY45P3rqUfevsFcCthmv3szfCLvtxVHxcPv2Jz+o8TUrk+jq8JO5opad0mntYzQRVKfH+0aPUwSxVjuLyCjsahOTZjVwBkXiThSKjc5znCWY+CnX8Rjj93C7eL26boT56yWX1Z6E0y13fHp/63/Mw4BvwL/iE4CiW7TySCGcBE+Q/89CkHXEGrwKWgrTIz5frx68O+JH6w0DRZDDOvUM6A3Kkta9JJiswhp+hgmwlXH5LkXwou9xqfNCP9HlYRA7A+3IUQVBhASm1csUU8EHeNqqmD/oob9Fq+ImZ4id+Y0NxGbAQaiKfGtwK2uWlo3g37pNERT/KniqObiX6lKcd+WsJ9DauS0CQeGFcbYTQbNXq1K89mwmRK4DavCgt4mFKcSP2Nl2olj7M3ww2t+9nkBunmA/BacwTn6EsZOG6Fba8frLvIHHCDNme2QQKXzXF/xbyVVqlKPa+WR1KXTc0nq7cN3QrnPeO52ZTF4m9pNWAuFKaGp0Mx2qrkbnOk1jIUfPKBnK8fESthS7h5GuONRjzI5/ODRHIlPLaEste1RtB7Cyb47zjlO2lirEK6Vf7vQaxVP0lhMOPe9/POdA81jKxI/7wZh94fMCkn1YeNB5GSJe93kfz4Xv9DeEnpeQ8K+Kk48oCUl4NfeP0v3msiaN2Cr8KWTcKQ4n6BStJccJlpLIXPvvfyMaPzhNttdpSdIi1akp1e9293Xqe84xz2q2VOmuiWrXdfnJwkxzo5fWK8h6ikYQcjewsA3Jw9L3k+NaQIror3pFOb+bWcntDoOw+kzVqilXDs/6RzDZuqtL18rwDELJ6+JfZDx88x6+rvS1hV/GrRlsPqbs+PQBXtHnI/jVuGjiL36ZFlJvw/Jt18Fv7JQC3r7Rw7VI8FrqWLJhAj6EpEIcBhGx98k9HD01dfGEvddkEYlzl5jFD4FJTbfFYDY1TDx81AN1rWkyWG/M4fdGYfRM53fXG0O0MmVFD209dyOe48N2sqFP33P6XI35W0yJkOdqlLcHuADNY6HAvvNSAihaE/r/dNJYIs6GqFt9ipA84Lrlclb+5ra5JEpf8G0KX+cCQ9YqKaDnb8lfT0/6TqjhMt72WZ6AWn8Sq9QZ+WPmbHFSqrYEdg+wGhyQ1eiiSkiv1rvAmhHTyHpa2USAT8RadU9ZE/BXtyjdMi6kE1MVSWzKhOlO4y5M+6q32BpTIAR7zI1qmr8J03HSfPtr1sxHW+oXI6FcHc4Y+cozsTcd2vLL0msm91C002eAfwkAyLSGh8KbTnTSuPirG651npdVqOvWgk/LrLXWikaQJnpcpSfstCmczi0bwaMHxw2OFz4kVSIncospbLMsJYFbwQq36pMvUN/9PvkTMfrRgKtkHfIXUbnaFUx+HHnSU3q6n+7w2WCmXmQA39ni+EXBZQXpvZf2OioTVCxmr2hPYRjvnEPJ0Ama3x1/W4UPtyzpCVCy4QRtJz1wD8BCm9vVRBE8HMuza1+y4UsOam4HX+3sVZQ2bSHiosqxdb6pGXqItuIY0eCmqN3RDTNvb79sYUm3CDrcKt5q6nT+3bl7ieGP9ziPrXuF8++ZpiFXfqd8DuB9D+E8ISNISXIKHzHTQP6GST6h4EzBWE7e7i7WWTv9YzcW8sLHhHvW5byCLkpzhUoO1bU4SWBoTqrTrca6OlW+uIABTFmtSVbIEA8hZhhzlleLZ/zNSrA0n9M5pUULEACynPPA0gOzLqE0mg4H+l0itmg7b+oKYb8UN91N3GAdQtuD1idD7BAeDzV8efF28T9eEkoeaB5h6xx3lSgdVefiWOte5eXuqBrxFlEGNV2Xss8duAoE9RQHT0ctT4fAl9f2r1LeAJW9yMuBmNTsxvZzl5LDZN3LEiQAyU1A/Va4XnuADxMp96mG1oswc/BwYZImEp8rMDv+8yblQf7AxvXoBtwHuEutF/dfKgGuKmwXo42J4zvE2loAyEIqdSRJt5csZvI1N9q0B+xZ1K9Sz1/rRdkEqs7dhNJMx2xkMWfNO+f6si+S8AlIBt5FlasUP0usX7MCJBL+N9qlEXijhLte0AdpEZV325en0KUTYS4B3uaiisp8oVh6YTJYRxaUPtC18BYRG/l4Jb79m+HGT2ndNNjV9U6/EhfIXrcfRCZhQnLJZv76IGwu2onVqCbrItNYJ+mb45iX29WGIIHqiDc95u2FVU2jjEPwsvEcFTw/xGCibeEWbnM/mNfShqE8bcdi87Ln8NsPGIXqYY6T/Ycd2/5NgkwvghISPEFYWMdRyLDfTSOJRRfyDq9yit4m/lk/3lvEww3gwIET+mTtDq2bTicknlL+mx+wbVmIUQUpfDLW2/xCiZ/w8/136IdQ8qnxuQQmF78Yvo1wk+fZMnl2Z+Z5oaOrJzyDN8dqDs23PKuB5fEteJa+rVkxKCzqZuupXzrbT7FlEzqR7MDHxWdJG35eJIkguQGbbQyjJ++oEUM/YHDziYHht5o7GBQ9R5BUTG7POyVi2hjproJLv9NZ7vBRg4uvMIKJwaysymujc/GiKAOaKf9l0LEJD2qzaSnIjVEEUfC5i7ZzpdwZc+yxluXc9TmEDsqdlQBmU8xO3NusL1//ho6IsFl/6Bb/lfiKPnosuhOowdLNFAtg+fSRq99kh/djQa3zvFz3aEPuMmMEGLjmg57+/raAiN7BxXuNSXBAWP46ILW7f2AgoasLt491K1gTKXYpQz8l4aQUzR5w9MbERF54RpVGf48cuTejKbzSNvqARaMmLWvl3rx78JHO+19RdYLAnZqFWHN3/LjEqMq8JSw2eiVGkuBku7zsyy9H2e0wVs00kMxqmkHd3TmB9aKxpB9laJLOBuzOtMX4jwvsJEcYZjhsF/tlfD6O9F+sE8fkdN7dLYK17qDnSXdBXU5Fz9LilF6DTYrnZWF2qCkvhZEwzVN74EUV69qE2wOOhIJqy1p9hIhV5MrVqAf6xsEOQXg4a6BXhGTzVxieXwq44URYNCBSILwuM1a6cQwxG9qDQJukSCQN5VRLZNXh77MxIsTtfnmCpvfGroug8pkOHgClTTE75xY1Tv/1gYIUQN5mJZzVzhXJ+3+OOnQg0JqLe87HKzWgkRgYix0t0rkgWGpPXsoah/U84cLGmfsoe8Oh5NQre1g1Wms8m0JX8LXHdBt0UUGDy+gRf6qjQATCz6G8VEO+FGQT0HiieVJvVkS5dn0e9zYrafjgawiiZDS32i+8MehFEIbCj7VqxPbD/HSCFFbKAaFM4Bcj0fy1YOfkUivvNawGjwoPyGEq+JH+U3wj5GEWMoDidKDFli9Fq+tcDFSFGx2dZba2vdlN2wBdDjYASH36CMO8jvrKBr8rLBW4bSMZwgX/ZJLl7ytXragiofxC8zcXqXhEjz1BO5RE7Fi+NEq3pCnIdnXPcLxbS0FlHkebRMcHBPvZjDr2SY0pCfNJhNu3SOoRFkhPesJ8o31eeA55EegXBwGEgFTQtFLjMuQx1SiohQ5aPLcCG6px58OEXd2ao+g4Z96JaD2kXdEoVRnPaWzBVwiBDBU6uvduDSLrw1GbsdreRZDcAudZqtdLndH5pGUSQp0u9gQjM99g1fVUDf0m+C0ihg4tLtN/guJA419724ZaZSCjbovCVzZyr+9uBJ+0O3GuKuFVxTIQpTZ9KMGLzyHoP/YD1XkI6/GdalMOM+ObKwGbHvd0EJAuxvdPgini3/pITdQSY6w59OVv7gH18A7FiYrDG5q1dBnkUsy1N+zkmQkuBUUR7hwpGMA6rAMtgVVFJNosoNOLaxF7Tfe3ZOC43/WFjfSGl/87aAKbpzFWg7jb2jK1cbDSu2e0oHcCLgZpbjdLl5YsrYEvcISDc/DD9qikAgTdlqtSCwFnmRTMnZNpfIxNQw7VgS92bk3m8kZ8Qk+n2f+22wyZCSzW5kPrv7CR3bvIavdyANzYqiH+wOZd5oX0EheQ8yq83mG9T0TxFNojZcl/4W0IcICsnQWPaJLYeuQi0haBkj1joL897EXKosjgz9USHshhtqhOeKe6w5938/hPgl4lAnN2yj2bcS/w67SaU2HaIqWzu3GsuU4r7ZpH/UxPNDgFqnXYCcpIvEqxulDxV7Acru466pbY3k562XR5/m/KHnUUhHthW1G2hKU6utxWZLUAwlHCMhPfieF558sm8yvUf+XnmUNQXiAv0VDr5Wxa/qbTId7pl3O3oZkfG9dwMq2jgMCQuimf+FWednzaqV0sSugqVfOKN5Ldaz/zzcHFpfydFe69VsisR/Mh4OiqDYeKH1S5fLFuCmyxACggz9/9jgemgULZbWgGOiU1mv5swvzKGAm+pBTBd9l69dd+x9ahCg27LwLPrIR/xaBDmeEV4G2oScsPg9rBs2PEKFLWhXaT2yftl9MviiAfNpBDMEiBXn6n82m4cEGIbWfLMW9V23O0DA108hq1XSCnpOTr3Bdo1NZm/K/cK2QqYIWTApUNQJz8pVJs75CNRpiItR8z49HItA6B9LElTxFui4rPYRGJGxqG1F8WBFtgjKsAoeNhekBMoScuCiZbFTWg8r5VxMX6oM+5jmLdgn3cD4KdHu+tTLJKFU0MvDlJARSAleQZNXLrYAm/Tt8shbz8cHef2jXp27x1MWvrfwgxW9isr+GtIyKOopT8Z3J5GNSfxHxVck8XBWB0jAo7PnVXiLmjZ227/k1qcHZB2vwW0AskhZGkAzc16j3nz4W/KkaNOYkU/VnI1piRNV7l/CAg4GXLRbeFtnM+LDwvwH8iNS+toMmP9ef8JqJzrzkM7EUaFCIIQ5F/b6h+HoKd1mWE/ADLO1xdImLvx8dohL3J3Spq//IUOyf8ZtH4EiJemGhfBclZ3ZedwQehqxcRyHANN9DjVdGnkbMaUpjNxy1SyhSz9SiJaRkUgM2Q5f9gyNlbBJP9cK+JRefLPtsjeZH69xgU8PU6v5ZvxEQsYN/lyIPq4gOIDgkJX9AlU2db8v910YPOAQWiQWPhFz8oTpXzSIxPeMIdEAFAsC9vyLkOSVTAnvZARgMiEiq0Z3NTKiNX74ToGdQHbU+m+ab9sdN+2Om/a0VslkAJO/NnAJcn7ZlZhQKaXcFcib8EiXdyUfdIJOzW1hcARqkbsLsMAxLAAAAA=";
+  const LOGO_SALMON = "data:image/webp;base64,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";
+
+  let state = {
+    mode: INITIAL_MODE,
+    branches: [],
+    meetingDay: 'วันเสาร์',
+    currentMeetingWeek: '',
+    selectedBranch: '',
+    mgrBranch: '',
+    mgrPin: '',
+    images: [],
+    qaHistory: [],
+    currentQuestions: [],
+    structuredItems: [],
+    adminPin: '',
+    adminData: null,
+    adminBranchFilter: 'ALL',
+    adminTabValues: ['ALL']
+  };
+
+  /* ==================== BRAND LOGO & THEME ENGINE ==================== */
+  function getBranchMeta(name) {
+    const n = String(name || '');
+    if (n.includes('Mendori') || n.includes('เมนโดริ')) {
+      return { key: 'mendori', tag: 'Ramen Craft', img: LOGO_MENDORI, ring: 'mendori-ring', overlay: 'none' };
+    }
+    if (n.includes('Plus') || n.includes('บางแสน')) {
+      return { key: 'bangsaen', tag: 'Plus บางแสน', img: LOGO_SALMON, ring: 'salmon-ring', overlay: 'plus' };
+    }
+    if (n.includes('บ้านซูชิ')) {
+      return { key: 'bansushi', tag: 'บ้านซูชิ', img: LOGO_SALMON, ring: 'salmon-ring', overlay: 'roof' };
+    }
+    if (n.includes('หน้าศาล') || n.includes('Salmon')) {
+      return { key: 'nasan', tag: 'หน้าศาล', img: LOGO_SALMON, ring: 'salmon-ring', overlay: 'none' };
+    }
+    return { key: 'default', tag: 'Branch', img: LOGO_SALMON, ring: 'salmon-ring', overlay: 'none' };
+  }
+
+  function renderLogoHtml(branchName, sizeClass = 'md') {
+    const meta = getBranchMeta(branchName);
+    let overlayHtml = '';
+    if (meta.overlay === 'roof') {
+      overlayHtml = `
+        <svg class="jp-roof-svg" viewBox="0 0 120 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 34 C28 24, 44 13, 60 6 C76 13, 92 24, 112 34 L106 39 C88 30, 74 22, 60 16 C46 22, 32 30, 14 39 Z" fill="#1e1714" stroke="#e0a938" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M22 31 C38 23, 49 16, 60 11 C71 16, 82 23, 98 31" stroke="#f0651a" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="52" y="3" width="16" height="5" rx="2.5" fill="#e0a938"/>
+        </svg>`;
+    } else if (meta.overlay === 'plus') {
+      overlayHtml = `<span class="plus-badge" title="Plus">+</span>`;
+    }
+    return `
+      <div class="logo-wrap ${sizeClass}">
+        ${overlayHtml}
+        <div class="logo-circle ${meta.ring}">
+          <img src="${meta.img}" alt="${esc(branchName)}">
+        </div>
+      </div>`;
+  }
+
+  function applyBranchTheme(branchName) {
+    const meta = getBranchMeta(branchName);
+    document.body.setAttribute('data-theme', branchName ? meta.key : 'default');
+    const slot = document.getElementById('headerLogoSlot');
+    slot.innerHTML = branchName ? renderLogoHtml(branchName, 'sm') : renderLogoHtml('Mendori Ramen', 'sm');
+  }
+
+  /* ==================== SAFE MARKDOWN RENDERER (แก้ข้อ 1) ==================== */
+  function renderMarkdown(md) {
+    const safe = esc(md || '');
+    const lines = safe.split(/\r?\n/);
+    let html = '';
+    let inList = false;
+
+    const inlineFmt = (s) => s
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code style="background:#f2ece4;padding:1px 5px;border-radius:5px;">$1</code>');
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) {
+        if (inList) { html += '</ul>'; inList = false; }
+        continue;
+      }
+      if (/^###\s+/.test(line)) {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += `<h4>${inlineFmt(line.replace(/^###\s+/, ''))}</h4>`;
+      } else if (/^##\s+/.test(line)) {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += `<h3>${inlineFmt(line.replace(/^##\s+/, ''))}</h3>`;
+      } else if (/^[-*•]\s+/.test(line)) {
+        if (!inList) { html += '<ul>'; inList = true; }
+        html += `<li>${inlineFmt(line.replace(/^[-*•]\s+/, ''))}</li>`;
+      } else if (/^\d+\.\s+/.test(line)) {
+        if (!inList) { html += '<ul>'; inList = true; }
+        html += `<li>${inlineFmt(line.replace(/^\d+\.\s+/, ''))}</li>`;
+      } else {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += `<p>${inlineFmt(line)}</p>`;
+      }
+    }
+    if (inList) html += '</ul>';
+    return html || '<p class="muted">ไม่มีข้อความสรุป</p>';
+  }
+
+  /* ==================== API HELPERS ==================== */
+  async function apiCall(action, payload = {}) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action }, payload))
+    });
+    const text = await res.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (_) {
+      throw new Error('เชื่อมต่อฐานข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+    }
+    if (data && data.ok === false && data.error) {
+      throw new Error(data.error);
+    }
+    return data;
+  }
+
+  async function aiCall(payload) {
+    const res = await fetch('/api/gemini', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok || data.ok === false) {
+      throw new Error(data.error || 'AI ตอบกลับไม่สำเร็จ');
+    }
+    return data;
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  }
+
+  function showMsg(text, type) {
+    const el = document.getElementById('globalMsg');
+    el.textContent = text;
+    el.className = 'alert ' + (type === 'ok' ? 'alert-ok' : type === 'err' ? 'alert-err' : '');
+    el.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function clearMsg() {
+    document.getElementById('globalMsg').classList.add('hidden');
+  }
+
+  function toggleMode() {
+    state.mode = state.mode === 'manager' ? 'admin' : 'manager';
+    clearMsg();
+    applyModeUI();
+  }
+
+  function applyModeUI() {
+    const isAdmin = state.mode === 'admin';
+    document.getElementById('managerView').classList.toggle('hidden', isAdmin);
+    document.getElementById('adminView').classList.toggle('hidden', !isAdmin);
+    document.getElementById('switchModeBtn').textContent = isAdmin ? 'กลับหน้า ผจก.' : 'เข้าหน้า Admin';
+  }
+
+  /* ==================== MANAGER BRANCH PICKER & LOGIN (แก้ข้อ 3 & 5) ==================== */
+  function renderBranchTiles() {
+    const grid = document.getElementById('branchTileGrid');
+    if (!state.branches.length) {
+      grid.innerHTML = '<div class="muted">กำลังโหลดสาขา...</div>';
+      return;
+    }
+    grid.innerHTML = state.branches.map((b, idx) => {
+      const meta = getBranchMeta(b);
+      const isSel = state.selectedBranch === b;
+      return `
+        <div class="branch-tile ${isSel ? 'selected' : ''}" onclick="pickBranchByIdx(${idx})">
+          ${renderLogoHtml(b, 'md')}
+          <div class="b-name">${esc(b)}</div>
+          <span class="b-tag">${esc(meta.tag)}</span>
+        </div>`;
+    }).join('');
+  }
+
+  function pickBranchByIdx(idx) {
+    const b = state.branches[idx];
+    if (!b) return;
+    state.selectedBranch = b;
+    document.getElementById('branchSelect').value = b;
+    document.getElementById('selectedBranchHint').textContent = `(${b})`;
+    applyBranchTheme(b);
+    renderBranchTiles();
+    document.getElementById('mgrPinInput').focus();
+  }
+
+  function onSelectBranchDropdown(val) {
+    state.selectedBranch = val;
+    applyBranchTheme(val);
+    renderBranchTiles();
+  }
+
+  async function loginManager(autoCreds) {
+    clearMsg();
+    const branch = autoCreds ? autoCreds.branch : (state.selectedBranch || document.getElementById('branchSelect').value);
+    const pin = autoCreds ? autoCreds.pin : document.getElementById('mgrPinInput').value.trim();
+    if (!branch || !pin) return showMsg('กรุณาแตะเลือกสาขาและใส่รหัส PIN 4 หลัก', 'err');
+
+    const btn = document.getElementById('mgrLoginBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'กำลังเข้าสู่ระบบ...'; }
+
+    try {
+      const res = await apiCall('verifyBranchPin', { branch, pin });
+      state.mgrBranch = branch;
+      state.mgrPin = pin;
+      state.selectedBranch = branch;
+      if (res.currentMeetingWeek) state.currentMeetingWeek = res.currentMeetingWeek;
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ branch, pin }));
+      } catch (_) {}
+
+      applyBranchTheme(branch);
+      document.getElementById('mgrLoginCard').classList.add('hidden');
+      document.getElementById('mgrFormCard').classList.remove('hidden');
+      document.getElementById('mgrActiveLogo').innerHTML = renderLogoHtml(branch, 'md');
+      document.getElementById('mgrBranchTitle').textContent = branch;
+      document.getElementById('mgrWeekBadge').textContent = state.currentMeetingWeek || `ประชุม${state.meetingDay}`;
+
+      // แยกเรื่องค้างจากรอบก่อน กับ เรื่องที่ส่งไปแล้วในรอบประชุมนี้ (แก้ข้อ 5)
+      const carryBox = document.getElementById('carryOverBox');
+      const carryItems = res.carryOverItems || [];
+      if (carryItems.length > 0) {
+        carryBox.classList.remove('hidden');
+        carryBox.innerHTML = `<div class="alert" style="margin:0;"><b>เรื่องค้างจากรอบประชุมก่อน (${carryItems.length} ข้อ):</b><ul style="margin:6px 0 0;padding-left:18px;">` +
+          carryItems.map(i => `<li><b>${esc(i.title)}</b> <span class="muted">(${esc(i.week_label)})</span>${i.admin_reply ? ` <br><span class="muted">โน้ตจาก Admin: ${esc(i.admin_reply)}</span>` : ''}</li>`).join('') +
+          `</ul></div>`;
+      } else {
+        carryBox.classList.add('hidden');
+      }
+
+      const thisBox = document.getElementById('thisWeekBox');
+      const thisItems = res.thisWeekItems || [];
+      if (thisItems.length > 0) {
+        thisBox.classList.remove('hidden');
+        thisBox.innerHTML = `<div class="alert alert-info" style="margin:0;"><b>หัวข้อที่ส่งไปแล้วใน${esc(state.currentMeetingWeek || 'รอบนี้')} (${thisItems.length} ข้อ):</b><ul style="margin:6px 0 0;padding-left:18px;">` +
+          thisItems.map(i => `<li><b>${esc(i.title)}</b> <span class="badge ${catBadgeClass(i.category)}">${esc(i.category)}</span></li>`).join('') +
+          `</ul></div>`;
+      } else {
+        thisBox.classList.add('hidden');
+      }
+    } catch (err) {
+      if (autoCreds) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      } else {
+        showMsg(err.message, 'err');
+      }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'เข้าสู่หน้ากรอก Agenda'; }
+    }
+  }
+
+  function logoutManager() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    state.mgrBranch = '';
+    state.mgrPin = '';
+    resetManagerDraft();
+    document.getElementById('mgrPinInput').value = '';
+    document.getElementById('mgrFormCard').classList.add('hidden');
+    document.getElementById('mgrLoginCard').classList.remove('hidden');
+    applyBranchTheme(state.selectedBranch);
+  }
+
+  /* ==================== IMAGES & AI ANALYZE ==================== */
+  function handleImages(fileList) {
+    const files = Array.from(fileList || []).slice(0, 5 - state.images.length);
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1280;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          state.images.push({ mimeType: 'image/jpeg', data: dataUrl.split(',')[1], preview: dataUrl });
+          renderThumbs();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('imageInput').value = '';
+  }
+
+  function renderThumbs() {
+    document.getElementById('thumbList').innerHTML = state.images.map((im, idx) =>
+      `<div class="thumb"><img src="${im.preview}"><button onclick="removeImage(${idx})">×</button></div>`
+    ).join('');
+  }
+
+  function removeImage(idx) {
+    state.images.splice(idx, 1);
+    renderThumbs();
+  }
+
+  async function runAnalyze() {
+    clearMsg();
+    const rawText = document.getElementById('rawTextInput').value.trim();
+    if (!rawText && state.images.length === 0) {
+      return showMsg('กรุณาพิมพ์ข้อความหรืออัปโหลดรูปแคปจอก่อนครับ', 'err');
+    }
+
+    const btn = document.getElementById('analyzeBtn');
+    const reBtn = document.getElementById('reAnalyzeBtn');
+    btn.disabled = true; btn.textContent = 'AI กำลังอ่านและจัดหมวด...';
+    if (reBtn) { reBtn.disabled = true; reBtn.textContent = 'กำลังอัปเดตสรุป...'; }
+
+    try {
+      const res = await aiCall({
+        mode: 'analyze',
+        branch: state.mgrBranch,
+        meetingDay: state.meetingDay,
+        rawText,
+        imagesBase64: state.images.map(i => ({ mimeType: i.mimeType, data: i.data })),
+        qaHistory: state.qaHistory
+      });
+      state.structuredItems = res.items || [];
+      state.currentQuestions = res.follow_up_questions || [];
+      renderQA();
+      renderPreview(res.note_from_ai || '');
+    } catch (err) {
+      showMsg(err.message, 'err');
+    } finally {
+      btn.disabled = false; btn.textContent = 'ให้ AI ช่วยเรียบเรียง & เช็กคำถาม';
+      if (reBtn) { reBtn.disabled = false; reBtn.textContent = 'ส่งคำตอบให้ AI อัปเดตสรุป'; }
+    }
+  }
+
+  function renderQA() {
+    const card = document.getElementById('qaCard');
+    const list = document.getElementById('qaList');
+    if (!state.currentQuestions.length) return card.classList.add('hidden');
+    card.classList.remove('hidden');
+    list.innerHTML = state.currentQuestions.map((q, i) => `
+      <div class="qa-box">
+        <label>${i + 1}. ${esc(q)}</label>
+        <input type="text" id="qa_ans_${i}" placeholder="พิมพ์คำตอบสั้น ๆ ตรงนี้..." style="margin-bottom:0;">
+      </div>
+    `).join('');
+  }
+
+  function submitAnswersAndReanalyze() {
+    state.currentQuestions.forEach((q, i) => {
+      const ans = (document.getElementById('qa_ans_' + i)?.value || '').trim();
+      if (ans) state.qaHistory.push({ question: q, answer: ans });
+    });
+    runAnalyze();
+  }
+
+  function catBadgeClass(cat) {
+    if (cat === 'ทำไปแล้ว') return 'b-cat-did';
+    if (cat === 'ช่วยตัดสินใจ') return 'b-cat-decide';
+    return 'b-cat-issue';
+  }
+
+  /* ==================== EDITABLE PREVIEW (แก้ข้อ 6) ==================== */
+  function renderPreview(aiNote) {
+    const card = document.getElementById('previewCard');
+    card.classList.remove('hidden');
+    if (aiNote !== undefined) {
+      document.getElementById('aiNoteText').textContent = aiNote || 'แตะแก้ไขข้อความหรือลบหัวข้อได้โดยตรงก่อนกดส่งครับ';
+    }
+    const list = document.getElementById('previewList');
+    if (!state.structuredItems.length) {
+      list.innerHTML = '<p class="muted">ยังไม่มีหัวข้อ กด "+ เพิ่มหัวข้อเอง" หรือให้ AI เรียบเรียงใหม่ได้ครับ</p>';
+      return;
+    }
+    list.innerHTML = state.structuredItems.map((it, idx) => `
+      <div class="item-box">
+        <div class="edit-preview-grid">
+          <select onchange="updatePreviewField(${idx}, 'category', this.value)">
+            <option value="ทำไปแล้ว" ${it.category === 'ทำไปแล้ว' ? 'selected' : ''}>ทำไปแล้ว</option>
+            <option value="ปัญหา/เรื่องค้าง" ${it.category !== 'ทำไปแล้ว' && it.category !== 'ช่วยตัดสินใจ' ? 'selected' : ''}>ปัญหา/เรื่องค้าง</option>
+            <option value="ช่วยตัดสินใจ" ${it.category === 'ช่วยตัดสินใจ' ? 'selected' : ''}>ช่วยตัดสินใจ</option>
+          </select>
+          <select onchange="updatePreviewField(${idx}, 'priority', this.value)">
+            <option value="ปกติ" ${it.priority !== 'ด่วน' ? 'selected' : ''}>ปกติ</option>
+            <option value="ด่วน" ${it.priority === 'ด่วน' ? 'selected' : ''}>ด่วน</option>
+          </select>
+          <button class="btn btn-danger btn-sm" onclick="removePreviewItem(${idx})" title="ลบหัวข้อนี้">ลบ</button>
+        </div>
+        <input class="compact-input" type="text" placeholder="หัวข้อ..." value="${esc(it.title)}" oninput="updatePreviewField(${idx}, 'title', this.value)">
+        <textarea class="compact-ta" placeholder="รายละเอียด..." oninput="updatePreviewField(${idx}, 'detail', this.value)">${esc(it.detail)}</textarea>
+      </div>
+    `).join('');
+  }
+
+  function updatePreviewField(idx, field, value) {
+    if (state.structuredItems[idx]) state.structuredItems[idx][field] = value;
+  }
+
+  function removePreviewItem(idx) {
+    state.structuredItems.splice(idx, 1);
+    renderPreview();
+  }
+
+  function addManualPreviewItem() {
+    state.structuredItems.push({ category: 'ปัญหา/เรื่องค้าง', priority: 'ปกติ', title: '', detail: '' });
+    renderPreview();
+  }
+
+  async function confirmSubmit() {
+    clearMsg();
+    const validItems = state.structuredItems.filter(it => String(it.title || '').trim() !== '');
+    if (!validItems.length) {
+      return showMsg('กรุณามีหัวข้ออย่างน้อย 1 ข้อก่อนกดยืนยันส่งครับ', 'err');
+    }
+    const rawText = document.getElementById('rawTextInput').value.trim();
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+    try {
+      const res = await apiCall('submitAgenda', {
+        branch: state.mgrBranch,
+        pin: state.mgrPin,
+        rawText,
+        imageCount: state.images.length,
+        qaHistory: state.qaHistory,
+        structuredItems: validItems
+      });
+      showMsg(`ส่งข้อมูลสาขา ${state.mgrBranch} เรียบร้อยแล้ว (${res.count} หัวข้อ) ขอบคุณครับ!`, 'ok');
+      resetManagerDraft();
+      // โหลดกล่องหัวข้อที่ส่งไปแล้วในรอบนี้ขึ้นมาอัปเดตทันที
+      loginManager({ branch: state.mgrBranch, pin: state.mgrPin });
+    } catch (err) {
+      showMsg(err.message, 'err');
+    } finally {
+      btn.disabled = false; btn.textContent = 'ยืนยันส่งเข้าประชุม';
+    }
+  }
+
+  function resetManagerDraft() {
+    document.getElementById('rawTextInput').value = '';
+    state.images = [];
+    state.qaHistory = [];
+    state.currentQuestions = [];
+    state.structuredItems = [];
+    renderThumbs();
+    document.getElementById('qaCard').classList.add('hidden');
+    document.getElementById('previewCard').classList.add('hidden');
+  }
+
+  /* ==================== ADMIN LOGIC (แก้ข้อ 1, 4, 6) ==================== */
+  function loginAdmin() {
+    clearMsg();
+    const pin = document.getElementById('adminPinInput').value.trim();
+    if (!pin) return showMsg('กรุณาใส่รหัสผ่าน Admin', 'err');
+    state.adminPin = pin;
+    refreshAdmin();
+  }
+
+  async function refreshAdmin() {
+    try {
+      const res = await apiCall('verifyAdminAndGetDashboard', { adminPin: state.adminPin });
+      state.adminData = res;
+      document.getElementById('adminLoginCard').classList.add('hidden');
+      document.getElementById('adminDashCard').classList.remove('hidden');
+
+      updateAdminStatsHeader();
+      document.getElementById('noteBranchSelect').innerHTML = res.branches.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+
+      renderBranchTabs();
+      renderPrivateNotes();
+      renderAdminAgenda();
+    } catch (err) {
+      state.adminPin = '';
+      showMsg(err.message, 'err');
+    }
+  }
+
+  function updateAdminStatsHeader() {
+    if (!state.adminData) return;
+    const openCount = (state.adminData.agendaItems || []).filter(a => a.status === 'รอดำเนินการ').length;
+    document.getElementById('adminStats').textContent = `ส่งเข้ามาแล้ว ${state.adminData.submissionCount} ครั้ง • รอดำเนินการ ${openCount} หัวข้อ • Vercel Direct AI`;
+  }
+
+  function logoutAdmin() {
+    state.adminPin = '';
+    state.adminData = null;
+    document.getElementById('adminPinInput').value = '';
+    document.getElementById('adminDashCard').classList.add('hidden');
+    document.getElementById('adminLoginCard').classList.remove('hidden');
+    applyBranchTheme(state.selectedBranch);
+  }
+
+  function renderBranchTabs() {
+    const el = document.getElementById('branchTabs');
+    state.adminTabValues = ['ALL', ...(state.adminData.branches || [])];
+    el.innerHTML = state.adminTabValues.map((t, idx) => `
+      <button class="tab-btn ${state.adminBranchFilter === t ? 'active' : ''}" onclick="setBranchFilterByIdx(${idx})">
+        ${t === 'ALL' ? 'ทุกสาขา' : esc(t)}
+      </button>
+    `).join('');
+  }
+
+  function setBranchFilterByIdx(idx) {
+    state.adminBranchFilter = state.adminTabValues[idx] || 'ALL';
+    applyBranchTheme(state.adminBranchFilter === 'ALL' ? '' : state.adminBranchFilter);
+    renderBranchTabs();
+    renderAdminAgenda();
+  }
+
+  function renderPrivateNotes() {
+    const el = document.getElementById('privateNoteList');
+    const notes = state.adminData.privateNotes || [];
+    if (!notes.length) {
+      el.innerHTML = '<p class="muted">ยังไม่มีบันทึกส่วนตัว</p>';
+      return;
+    }
+    el.innerHTML = notes.map(n => `
+      <div class="item-box" style="padding:10px 12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div>
+            <span class="badge b-normal">${esc(n.branch)}</span>
+            <span class="badge ${n.status === 'เปิดอยู่' ? 'b-open' : 'b-done'}">${esc(n.status)}</span>
+            <div style="font-size:13.5px;margin-top:3px;">${esc(n.note_text)}</div>
+          </div>
+          <button class="btn btn-sm" onclick="toggleNote('${esc(n.note_id)}', '${n.status === 'เปิดอยู่' ? 'ปิดแล้ว' : 'เปิดอยู่'}')">
+            ${n.status === 'เปิดอยู่' ? 'ปิด' : 'เปิดอีก'}
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function savePrivateNote() {
+    clearMsg();
+    const branch = document.getElementById('noteBranchSelect').value;
+    const noteText = document.getElementById('privateNoteInput').value.trim();
+    if (!noteText) return showMsg('กรุณาพิมพ์ข้อความบันทึกส่วนตัว', 'err');
+    try {
+      await apiCall('addPrivateNote', { adminPin: state.adminPin, branch, noteText });
+      document.getElementById('privateNoteInput').value = '';
+      showMsg('เพิ่มบันทึกส่วนตัวเรียบร้อย', 'ok');
+      refreshAdmin();
+    } catch (err) {
+      showMsg(err.message, 'err');
+    }
+  }
+
+  async function toggleNote(noteId, newStatus) {
+    try {
+      await apiCall('togglePrivateNoteStatus', { adminPin: state.adminPin, noteId, newStatus });
+      refreshAdmin();
+    } catch (err) {
+      showMsg(err.message, 'err');
+    }
+  }
+
+  async function runCompareAI() {
+    clearMsg();
+    const btn = document.getElementById('compareBtn');
+    const out = document.getElementById('compareOutput');
+    btn.disabled = true; btn.textContent = 'AI กำลังเทียบข้อมูล...';
+    try {
+      const openAgenda = (state.adminData.agendaItems || [])
+        .filter(a => a.status === 'รอดำเนินการ')
+        .map(a => ({ branch: a.branch, week: a.week_label, category: a.category, priority: a.priority, title: a.title, detail: a.detail }));
+      const openNotes = (state.adminData.privateNotes || [])
+        .filter(n => n.status === 'เปิดอยู่')
+        .map(n => ({ branch: n.branch, note: n.note_text }));
+
+      const res = await aiCall({
+        mode: 'compare',
+        meetingDay: state.adminData.meetingDay || state.meetingDay,
+        openAgenda,
+        openNotes
+      });
+      out.innerHTML = renderMarkdown(res.summary);
+      out.classList.remove('hidden');
+    } catch (err) {
+      showMsg(err.message, 'err');
+    } finally {
+      btn.disabled = false; btn.textContent = 'ให้ AI เทียบสองฝั่ง & สรุปจุดที่สาขาไม่พูดถึง';
+    }
+  }
+
+  function renderAdminAgenda() {
+    const el = document.getElementById('adminAgendaList');
+    const stFilter = document.getElementById('statusFilter').value;
+    const items = (state.adminData.agendaItems || []).filter(it => {
+      const matchBranch = state.adminBranchFilter === 'ALL' || it.branch === state.adminBranchFilter;
+      const matchStatus = stFilter === 'ALL' || it.status === stFilter;
+      return matchBranch && matchStatus;
+    });
+
+    if (!items.length) {
+      el.innerHTML = '<p class="muted">ไม่มีหัวข้อที่ตรงกับตัวกรองนี้</p>';
+      return;
+    }
+
+    el.innerHTML = items.map(it => {
+      const statusBadge = it.status === 'จบแล้ว' ? 'b-done' : it.status === 'ตัดออก' ? 'b-cut' : 'b-open';
+      const safeId = esc(it.item_id);
+      const nextPrio = it.priority === 'ด่วน' ? 'ปกติ' : 'ด่วน';
+      // ซ่อนปุ่มที่ซ้ำกับสถานะปัจจุบัน (แก้ข้อ 6)
+      const btnDone = it.status !== 'จบแล้ว'
+        ? `<button class="btn btn-ok btn-sm" onclick="saveItem('${safeId}', {status:'จบแล้ว'})">จบแล้ว</button>` : '';
+      const btnOpen = it.status !== 'รอดำเนินการ'
+        ? `<button class="btn btn-sm" onclick="saveItem('${safeId}', {status:'รอดำเนินการ'})">เปิดค้าง</button>` : '';
+      const btnCut = it.status !== 'ตัดออก'
+        ? `<button class="btn btn-danger btn-sm" onclick="saveItem('${safeId}', {status:'ตัดออก'})">ตัดออก</button>` : '';
+
+      return `
+        <div class="item-box ${it.status === 'ตัดออก' ? 'cut' : ''}">
+          <div>
+            <span class="badge b-normal">${esc(it.branch)}</span>
+            <span class="badge ${catBadgeClass(it.category)}">${esc(it.category)}</span>
+            <span class="badge ${it.priority === 'ด่วน' ? 'b-urgent' : 'b-normal'}">${esc(it.priority)}</span>
+            <span class="badge ${statusBadge}">${esc(it.status)}</span>
+            <span class="muted">${esc(it.week_label)}</span>
+          </div>
+          <div style="font-weight:700;margin-top:4px;">${esc(it.title)}</div>
+          <div class="muted" style="font-size:13px;margin-top:2px;">${esc(it.detail)}</div>
+          <div style="margin-top:8px;">
+            <input id="reply_${safeId}" type="text" placeholder="พิมพ์คำตอบ / มติที่ประชุม..." value="${esc(it.admin_reply)}" style="margin-bottom:6px;padding:7px 10px;font-size:13px;">
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary btn-sm" onclick="saveItem('${safeId}', {})">บันทึกคำตอบ</button>
+            ${btnDone}
+            <button class="btn btn-sm" onclick="saveItem('${safeId}', {priority:'${nextPrio}'})">สลับเป็น ${nextPrio}</button>
+            ${btnOpen}
+            ${btnCut}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Optimistic UI: อัปเดตหน้าจอทันทีไม่ต้องรอรีเฟรช (แก้ข้อ 4)
+  async function saveItem(itemId, extra) {
+    const reply = (document.getElementById('reply_' + itemId)?.value || '').trim();
+    const updates = Object.assign({ admin_reply: reply }, extra);
+
+    const target = (state.adminData?.agendaItems || []).find(it => it.item_id === itemId);
+    const snapshot = target ? Object.assign({}, target) : null;
+    if (target) {
+      if (updates.admin_reply !== undefined) target.admin_reply = updates.admin_reply;
+      if (updates.status !== undefined) target.status = updates.status;
+      if (updates.priority !== undefined) target.priority = updates.priority;
+      updateAdminStatsHeader();
+      renderAdminAgenda();
+    }
+
+    try {
+      await apiCall('updateAgendaItem', { adminPin: state.adminPin, itemId, updates });
+      showMsg('อัปเดตหัวข้อเรียบร้อยแล้ว', 'ok');
+    } catch (err) {
+      if (target && snapshot) {
+        Object.assign(target, snapshot);
+        updateAdminStatsHeader();
+        renderAdminAgenda();
+      }
+      showMsg(err.message, 'err');
+    }
+  }
+
+  async function confirmReset() {
+    const includePriv = document.getElementById('resetPrivateChk').checked;
+    const msg = includePriv
+      ? 'ยืนยันล้างข้อมูล Submissions, Weekly_Agenda และ Private_Notes ทั้งหมดใช่ไหมครับ? (ไม่สามารถกู้คืนได้)'
+      : 'ยืนยันล้างข้อมูลทดลองใน Submissions และ Weekly_Agenda ทั้งหมดใช่ไหมครับ? (บันทึกส่วนตัวและการตั้งค่าจะยังอยู่)';
+    if (!confirm(msg)) return;
+    try {
+      await apiCall('resetTestData', { adminPin: state.adminPin, includePrivateNotes: includePriv });
+      showMsg('Reset ข้อมูลทดลองเรียบร้อยแล้ว พร้อมเริ่มรอบใหม่ครับ!', 'ok');
+      document.getElementById('compareOutput').classList.add('hidden');
+      document.getElementById('resetPrivateChk').checked = false;
+      refreshAdmin();
+    } catch (err) {
+      showMsg(err.message, 'err');
+    }
+  }
+
+  /* ==================== INIT ==================== */
+  (async function initApp() {
+    applyModeUI();
+    applyBranchTheme('');
+    const sel = document.getElementById('branchSelect');
+    try {
+      const res = await apiCall('getPublicConfig');
+      state.branches = res.branches || [];
+      state.meetingDay = res.meetingDay || 'วันเสาร์';
+      state.currentMeetingWeek = res.currentMeetingWeek || '';
+      document.getElementById('meetingSub').textContent = state.currentMeetingWeek
+        ? `Mendori Ramen & Salmon's Day • ${state.currentMeetingWeek}`
+        : `Mendori Ramen & Salmon's Day • ประชุม${state.meetingDay}`;
+
+      sel.innerHTML = state.branches.length
+        ? '<option value="">-- เลือกสาขา --</option>' + state.branches.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('')
+        : '<option value="">ไม่พบรายชื่อสาขาในแท็บ Settings</option>';
+      renderBranchTiles();
+
+      // Auto-login ผจก. ถ้าเคยจำสาขาไว้ในเครื่อง (แก้ข้อ 3)
+      if (state.mode === 'manager') {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (saved && saved.branch && saved.pin && state.branches.includes(saved.branch)) {
+            loginManager(saved);
+          }
+        } catch (_) {}
+      }
+    } catch (err) {
+      // Fallback แสดงการ์ด 4 สาขาแม้ preview ออฟไลน์
+      state.branches = ["Mendori Ramen", "Salmon's Day หน้าศาล", "Salmon's Day บ้านซูชิ", "Salmon's Day Plus บางแสน"];
+      renderBranchTiles();
+      showMsg(err.message, 'err');
+    }
+  })();
+</script>
+</body>
+</html>
