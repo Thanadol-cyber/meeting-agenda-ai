@@ -283,10 +283,24 @@
     try {
       data = JSON.parse(text);
     } catch (_) {
-      throw new Error('เชื่อมต่อหลังบ้านไม่สำเร็จ กรุณาตรวจสอบว่าได้อัปเดตเวอร์ชัน Apps Script ที่มี doPost แล้ว');
+      throw new Error('เชื่อมต่อฐานข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
     }
     if (data && data.ok === false && data.error) {
       throw new Error(data.error);
+    }
+    return data;
+  }
+
+  // เรียก Gemini ตรงผ่าน Vercel Serverless Function (เร็วกว่าอ้อม Apps Script)
+  async function aiCall(payload) {
+    const res = await fetch('/api/gemini', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok || data.ok === false) {
+      throw new Error(data.error || 'AI ตอบกลับไม่สำเร็จ');
     }
     return data;
   }
@@ -408,9 +422,10 @@
     if (reBtn) { reBtn.disabled = true; reBtn.textContent = 'กำลังอัปเดตสรุป...'; }
 
     try {
-      const res = await apiCall('analyzeWithAI', {
+      const res = await aiCall({
+        mode: 'analyze',
         branch: state.mgrBranch,
-        pin: state.mgrPin,
+        meetingDay: state.meetingDay,
         rawText,
         imagesBase64: state.images.map(i => ({ mimeType: i.mimeType, data: i.data })),
         qaHistory: state.qaHistory
@@ -525,7 +540,7 @@
       document.getElementById('adminDashCard').classList.remove('hidden');
 
       const openCount = res.agendaItems.filter(a => a.status === 'รอดำเนินการ').length;
-      document.getElementById('adminStats').textContent = `ส่งเข้ามาแล้ว ${res.submissionCount} ครั้ง • รอดำเนินการ ${openCount} หัวข้อ • โมเดล ${res.model}`;
+      document.getElementById('adminStats').textContent = `ส่งเข้ามาแล้ว ${res.submissionCount} ครั้ง • รอดำเนินการ ${openCount} หัวข้อ • Vercel Direct AI`;
       document.getElementById('noteBranchSelect').innerHTML = res.branches.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
 
       renderBranchTabs();
@@ -614,7 +629,19 @@
     const out = document.getElementById('compareOutput');
     btn.disabled = true; btn.textContent = 'AI กำลังเทียบข้อมูล...';
     try {
-      const res = await apiCall('comparePrivateNotesWithAI', { adminPin: state.adminPin });
+      const openAgenda = (state.adminData.agendaItems || [])
+        .filter(a => a.status === 'รอดำเนินการ')
+        .map(a => ({ branch: a.branch, category: a.category, priority: a.priority, title: a.title, detail: a.detail }));
+      const openNotes = (state.adminData.privateNotes || [])
+        .filter(n => n.status === 'เปิดอยู่')
+        .map(n => ({ branch: n.branch, note: n.note_text }));
+
+      const res = await aiCall({
+        mode: 'compare',
+        meetingDay: state.adminData.meetingDay || state.meetingDay,
+        openAgenda,
+        openNotes
+      });
       out.textContent = res.summary;
       out.classList.remove('hidden');
     } catch (err) {
@@ -715,4 +742,3 @@
 </script>
 </body>
 </html>
-
